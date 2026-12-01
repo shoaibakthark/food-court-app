@@ -36,6 +36,14 @@ try:
         conn.execute(text("ALTER TABLE staff ADD COLUMN IF NOT EXISTS password VARCHAR(255);"))
         conn.execute(text("ALTER TABLE kitchen_staff ADD COLUMN IF NOT EXISTS username VARCHAR(50);"))
         conn.execute(text("ALTER TABLE kitchen_staff ADD COLUMN IF NOT EXISTS password VARCHAR(255);"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS client_phone VARCHAR(50);"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS event_date VARCHAR(50);"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS meal_time VARCHAR(100);"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS rate_per_plate NUMERIC(10, 2);"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS advance_amount NUMERIC(12, 2);"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS balance_amount NUMERIC(12, 2);"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS show_prices BOOLEAN DEFAULT FALSE;"))
+        conn.execute(text("ALTER TABLE quotations ADD COLUMN IF NOT EXISTS color_theme VARCHAR(50) DEFAULT 'purple';"))
     with SessionLocal() as db_init:
         if db_init.query(models.User).count() == 0:
             db_init.add_all([

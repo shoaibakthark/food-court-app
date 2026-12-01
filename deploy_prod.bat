@@ -36,6 +36,14 @@ if errorlevel 1 (
 )
 
 echo.
+echo Syncing Local PostgreSQL data to Production database (preserving existing master tables)...
+"%~dp0backend\venv\Scripts\python.exe" "%~dp0sync_local_to_server.py" --target prod
+if errorlevel 1 (
+    echo [ERROR] Failed to sync local data to production database.
+    goto error
+)
+
+echo.
 echo ========================================================
 echo   SUCCESS: Production deployment is live at:
 echo   http://13.127.45.22  (https://foodcourt.work.gd)

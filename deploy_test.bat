@@ -33,6 +33,14 @@ if errorlevel 1 (
 )
 
 echo.
+echo Syncing Local PostgreSQL data to Test database (preserving existing master tables)...
+"%~dp0backend\venv\Scripts\python.exe" "%~dp0sync_local_to_server.py" --target test
+if errorlevel 1 (
+    echo [ERROR] Failed to sync local data to test database.
+    goto error
+)
+
+echo.
 echo ========================================================
 echo   SUCCESS: Test deployment is live at:
 echo   http://13.127.45.22:8080

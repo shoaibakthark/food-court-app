@@ -717,7 +717,7 @@ class Quotation(Base):
     advance_amount = Column(Numeric(12, 2), nullable=True)
     balance_amount = Column(Numeric(12, 2), nullable=True)
     show_prices = Column(Boolean, default=False, nullable=True)
-    color_theme = Column(String(50), nullable=True, default="maroon")
+    color_theme = Column(String(50), nullable=True, default="purple")
     location_tag = Column(String(150), nullable=True, default="BASED IN ATHAHAKKAD - KOTTAMELAD")
     coverage_tag = Column(String(150), nullable=True, default="TRAVEL ALL OVER TN")
     terms = Column(String(500), nullable=True, default="Prices are subject to final guest count.")
