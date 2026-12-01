@@ -253,23 +253,26 @@ class StaffRoleResponse(BaseModel):
 # ============================================================
 
 class StaffCreate(BaseModel):
-
     name: str
-
     mobile: str
-
     role_id: int
+    salary: Decimal | None = None
+    daily_wage: Decimal | None = None
+    address: str | None = None
+    username: str | None = None
+    password: str | None = None
 
 
 class StaffResponse(BaseModel):
-
     id: int
-
     name: str
-
     mobile: str
-
-    role_id: int
+    role_id: int | None = None
+    daily_wage: Decimal | None = None
+    salary: Decimal | None = None
+    address: str | None = None
+    username: str | None = None
+    has_password: bool = False
 
     model_config = {
         "from_attributes": True
@@ -431,6 +434,8 @@ class KitchenStaffCreate(BaseModel):
     joined_date: date | None = None
     address: str | None = None
     notes: str | None = None
+    username: str | None = None
+    password: str | None = None
 
 
 class KitchenStaffUpdate(BaseModel):
@@ -443,6 +448,8 @@ class KitchenStaffUpdate(BaseModel):
     joined_date: date | None = None
     address: str | None = None
     notes: str | None = None
+    username: str | None = None
+    password: str | None = None
 
 
 class KitchenStaffResponse(BaseModel):
@@ -456,6 +463,8 @@ class KitchenStaffResponse(BaseModel):
     joined_date: date | None = None
     address: str | None = None
     notes: str | None = None
+    username: str | None = None
+    has_password: bool = False
     duties_count: int = 0
     total_wages: Decimal = Decimal("0.00")
     total_paid: Decimal = Decimal("0.00")
@@ -632,6 +641,14 @@ class QuotationCreate(BaseModel):
     guest_count: int | None = 0
     event_id: int | None = None
     phone: str | None = "+91 8592991909"
+    client_phone: str | None = None
+    event_date: str | None = None
+    meal_time: str | None = None
+    rate_per_plate: Decimal | None = None
+    advance_amount: Decimal | None = None
+    balance_amount: Decimal | None = None
+    show_prices: bool | None = False
+    color_theme: str | None = "maroon"
     location_tag: str | None = "BASED IN ATHAHAKKAD - KOTTAMELAD"
     coverage_tag: str | None = "TRAVEL ALL OVER TN"
     terms: str | None = "Prices are subject to final guest count."
@@ -648,6 +665,14 @@ class QuotationUpdate(BaseModel):
     guest_count: int | None = None
     event_id: int | None = None
     phone: str | None = None
+    client_phone: str | None = None
+    event_date: str | None = None
+    meal_time: str | None = None
+    rate_per_plate: Decimal | None = None
+    advance_amount: Decimal | None = None
+    balance_amount: Decimal | None = None
+    show_prices: bool | None = None
+    color_theme: str | None = None
     location_tag: str | None = None
     coverage_tag: str | None = None
     terms: str | None = None
@@ -665,6 +690,14 @@ class QuotationResponse(BaseModel):
     guest_count: int | None = 0
     event_id: int | None = None
     phone: str | None = None
+    client_phone: str | None = None
+    event_date: str | None = None
+    meal_time: str | None = None
+    rate_per_plate: Decimal | None = None
+    advance_amount: Decimal | None = None
+    balance_amount: Decimal | None = None
+    show_prices: bool | None = False
+    color_theme: str | None = "maroon"
     location_tag: str | None = None
     coverage_tag: str | None = None
     terms: str | None = None

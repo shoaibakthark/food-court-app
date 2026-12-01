@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth, authHeaders } from "../../lib/auth";
 import { OwnerBanner } from "../../components/AuthBar";
+import { FoodQuotationSection } from "../../billing/FoodQuotationSection";
 
 
 
@@ -3688,37 +3689,19 @@ export default function EventDetailsPage() {
 
 
       {tab === "Quotation" && (
+        <section className="card quotation" style={{ minHeight: "500px", padding: "16px" }}>
+          {/* Royal Event Food Quotations History & Image Export Builder */}
+          <div style={{ marginBottom: "20px" }}>
+            <FoodQuotationSection initialEventId={event.id} />
+          </div>
 
-        <section className="card quotation">
-
-          <div className="head no-print">
-
+          <div className="head no-print" style={{ marginTop: "24px", paddingTop: "20px", borderTop: "1px dashed #d5ba7f" }}>
             <div>
-
-              <h2>Quotation builder</h2>
-
-              <p>Print this quotation or save it as a PDF.</p>
-
+              <h3 style={{ margin: 0, fontSize: "16px", color: "#6b1d25" }}>Simple Internal Breakdown (Legacy)</h3>
+              <p style={{ margin: "2px 0 0 0", fontSize: "12px" }}>Raw item list and cost breakdown</p>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              <Link
-                href={`/billing?tab=quotations&eventId=${event.id}`}
-                className="btn"
-                style={{
-                  textDecoration: "none",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  borderColor: "#c5a059",
-                  color: "#6b1d25",
-                  background: "#fdf8ee",
-                  fontWeight: 700,
-                }}
-              >
-                📜 Royal Food Quotation (Bill Out)
-              </Link>
-
               <Link
                 href={`/billing?eventId=${event.id}&print=1`}
                 className="btn"
@@ -3738,7 +3721,6 @@ export default function EventDetailsPage() {
                 Print / Save PDF
               </button>
             </div>
-
           </div>
 
 

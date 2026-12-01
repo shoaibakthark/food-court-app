@@ -21,6 +21,8 @@ export type KitchenStaff = {
   id: number;
   name: string;
   mobile?: string | null;
+  username?: string | null;
+  has_password?: boolean;
   kitchen_role: string;
   wage_type: "monthly" | "daily" | string;
   wage_rate: number;
@@ -153,6 +155,8 @@ export default function KitchenPage() {
   const [staffForm, setStaffForm] = useState({
     name: "",
     mobile: "",
+    username: "",
+    password: "",
     kitchen_role: "Kitchen Helper",
     wage_type: "daily",
     wage_rate: "800",
@@ -366,9 +370,15 @@ export default function KitchenPage() {
 
     try {
       setErrorMsg(null);
-      const payload = {
+      const cleanUsername = staffForm.username.replace(/\D/g, "");
+      if (staffForm.username.trim() && !cleanUsername) {
+        alert("Kitchen staff username must be a number (digits 0-9 only).");
+        return;
+      }
+      const payload: any = {
         name: staffForm.name.trim(),
         mobile: staffForm.mobile.trim() || null,
+        username: cleanUsername || null,
         kitchen_role: staffForm.kitchen_role.trim(),
         wage_type: staffForm.wage_type,
         wage_rate: parseFloat(staffForm.wage_rate) || 0,
@@ -376,6 +386,9 @@ export default function KitchenPage() {
         address: staffForm.address.trim() || null,
         notes: staffForm.notes.trim() || null,
       };
+      if (staffForm.password.trim()) {
+        payload.password = staffForm.password.trim();
+      }
 
       let res;
       if (editingStaff) {
@@ -402,6 +415,8 @@ export default function KitchenPage() {
       setStaffForm({
         name: "",
         mobile: "",
+        username: "",
+        password: "",
         kitchen_role: "Kitchen Helper",
         wage_type: "daily",
         wage_rate: "800",
@@ -604,7 +619,7 @@ export default function KitchenPage() {
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "6px",
-                    background: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+                    background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: "8px",
@@ -612,7 +627,7 @@ export default function KitchenPage() {
                     fontWeight: 700,
                     fontSize: "12px",
                     cursor: "pointer",
-                    boxShadow: "0 2px 8px rgba(37, 99, 235, 0.3)",
+                    boxShadow: "0 2px 8px rgba(124, 58, 237, 0.3)",
                     transition: "all 0.15s ease",
                   }}
                   title="Upload and sync database backup to Google Drive"
@@ -651,6 +666,8 @@ export default function KitchenPage() {
                     setStaffForm({
                       name: "",
                       mobile: "",
+                      username: "",
+                      password: "",
                       kitchen_role: "Kitchen Helper",
                       wage_type: "daily",
                       wage_rate: "800",
@@ -1093,9 +1110,14 @@ export default function KitchenPage() {
                               </div>
                               <div>
                                 <div style={{ fontWeight: 800, color: "#1e0836", fontSize: "14px" }}>{s.name}</div>
-                                {s.mobile && (
-                                  <div style={{ fontSize: "11px", color: "#8a7b9b" }}>📞 {s.mobile}</div>
-                                )}
+                                <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "2px", flexWrap: "wrap" }}>
+                                  {s.mobile && (
+                                    <span style={{ fontSize: "11px", color: "#8a7b9b" }}>📞 {s.mobile}</span>
+                                  )}
+                                  <span style={{ fontSize: "10.5px", color: "#7c3aed", fontWeight: 600 }}>
+                                    🔑 {s.username || s.mobile || "no login"}
+                                  </span>
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -1192,6 +1214,8 @@ export default function KitchenPage() {
                                   setStaffForm({
                                     name: s.name,
                                     mobile: s.mobile || "",
+                                    username: s.username || s.mobile || "",
+                                    password: "",
                                     kitchen_role: s.kitchen_role,
                                     wage_type: s.wage_type,
                                     wage_rate: String(s.wage_rate),
@@ -1386,6 +1410,8 @@ export default function KitchenPage() {
                       setStaffForm({
                         name: selectedStaff.name,
                         mobile: selectedStaff.mobile || "",
+                        username: selectedStaff.username || selectedStaff.mobile || "",
+                        password: "",
                         kitchen_role: selectedStaff.kitchen_role,
                         wage_type: selectedStaff.wage_type,
                         wage_rate: String(selectedStaff.wage_rate),
@@ -2278,6 +2304,70 @@ export default function KitchenPage() {
                     }}
                     placeholder="e.g. Specialty in Biryani"
                   />
+                </div>
+
+                {/* Staff Portal Login Credentials */}
+                <div
+                  style={{
+                    background: "#faf8fe",
+                    border: "1px dashed #c4b5fd",
+                    borderRadius: "10px",
+                    padding: "12px",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px" }}>
+                    <span style={{ fontSize: "14px" }}>🔑</span>
+                    <strong style={{ fontSize: "12px", color: "#5b21b6" }}>
+                      Staff Portal Login Credentials
+                    </strong>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                    <div>
+                      <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#4c1d95", marginBottom: "4px" }}>
+                        Login Username (Numbers Only)
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        placeholder="e.g. mobile number or numeric ID"
+                        value={staffForm.username}
+                        onChange={(e) => setStaffForm({ ...staffForm, username: e.target.value.replace(/\D/g, "") })}
+                        style={{
+                          width: "100%",
+                          height: "34px",
+                          padding: "0 10px",
+                          borderRadius: "8px",
+                          border: "1px solid #d8d3e2",
+                          fontSize: "12px",
+                          background: "#ffffff",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                      <small style={{ fontSize: "10px", color: "#6b7280" }}>Numbers only (defaults to mobile # or staff ID)</small>
+                    </div>
+                    <div>
+                      <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#4c1d95", marginBottom: "4px" }}>
+                        Password {editingStaff ? "(leave blank to keep)" : "(default: last 4 digits of mobile)"}
+                      </label>
+                      <input
+                        type="text"
+                        placeholder={editingStaff ? "Leave blank to keep" : "Last 4 digits of mobile"}
+                        value={staffForm.password}
+                        onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })}
+                        style={{
+                          width: "100%",
+                          height: "34px",
+                          padding: "0 10px",
+                          borderRadius: "8px",
+                          border: "1px solid #d8d3e2",
+                          fontSize: "12px",
+                          background: "#ffffff",
+                          boxSizing: "border-box",
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "12px", borderTop: "1px solid #f1f5f9", position: "sticky", bottom: 0, background: "#ffffff", marginTop: "auto" }}>

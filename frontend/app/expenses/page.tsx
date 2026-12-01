@@ -834,7 +834,7 @@ export default function ExpensesPage() {
             height: "auto",
             padding: "12px 24px",
             background: "#ffffff",
-            borderBottom: "1px solid #e2e8f0",
+            borderBottom: "1px solid #ebe4f5",
             gap: "12px",
             display: "flex",
             alignItems: "center",
@@ -869,8 +869,8 @@ export default function ExpensesPage() {
               style={{
                 width: "240px",
                 height: "38px",
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "#faf7fd",
+                border: "1px solid #ebe4f5",
                 borderRadius: "8px",
                 display: "flex",
                 alignItems: "center",
@@ -890,7 +890,7 @@ export default function ExpensesPage() {
                   outline: "none",
                   width: "100%",
                   fontSize: "13px",
-                  color: "#0f172a",
+                  color: "#1e0836",
                 }}
               />
               {searchQuery && (
@@ -915,7 +915,7 @@ export default function ExpensesPage() {
                     alignItems: "center",
                     gap: "6px",
                     height: "38px",
-                    background: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+                    background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: "8px",
@@ -924,7 +924,7 @@ export default function ExpensesPage() {
                     fontSize: "13px",
                     cursor: "pointer",
                     whiteSpace: "nowrap",
-                    boxShadow: "0 2px 6px rgba(37, 99, 235, 0.25)",
+                    boxShadow: "0 2px 6px rgba(124, 58, 237, 0.25)",
                   }}
                 >
                   <span>＋</span> Record Expense
@@ -980,27 +980,27 @@ export default function ExpensesPage() {
           {/* Metric Overview Cards (Matching App Design) */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "16px", marginBottom: "24px" }}>
             {/* Total Month Spend */}
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px 20px", boxShadow: "0 2px 6px rgba(0,0,0,0.03)" }}>
-              <div style={{ fontSize: "12px", color: "#64748b", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>
+            <div style={{ background: "#fff", border: "1px solid #ebe4f5", borderRadius: "12px", padding: "18px 20px", boxShadow: "0 2px 6px rgba(0,0,0,0.03)" }}>
+              <div style={{ fontSize: "12px", color: "#6b5b7e", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>
                 Total Spend This Month
               </div>
-              <div style={{ fontSize: "26px", fontWeight: 900, color: "#0f172a", marginTop: "6px" }}>
+              <div style={{ fontSize: "26px", fontWeight: 900, color: "#1e0836", marginTop: "6px" }}>
                 ₹{formatMoney(currentMonthMetrics.monthTotal)}
               </div>
-              <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>
+              <div style={{ fontSize: "12px", color: "#6b5b7e", marginTop: "4px" }}>
                 All purchases & business outflows
               </div>
             </div>
 
             {/* Direct Paid */}
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px 20px", boxShadow: "0 2px 6px rgba(0,0,0,0.03)" }}>
+            <div style={{ background: "#fff", border: "1px solid #ebe4f5", borderRadius: "12px", padding: "18px 20px", boxShadow: "0 2px 6px rgba(0,0,0,0.03)" }}>
               <div style={{ fontSize: "12px", color: "#059669", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>
                 Paid Directly (Cash / UPI)
               </div>
               <div style={{ fontSize: "26px", fontWeight: 900, color: "#059669", marginTop: "6px" }}>
                 ₹{formatMoney(currentMonthMetrics.directPaid)}
               </div>
-              <div style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}>
+              <div style={{ fontSize: "12px", color: "#6b5b7e", marginTop: "4px" }}>
                 Immediate settled expenses
               </div>
             </div>
@@ -1013,7 +1013,7 @@ export default function ExpensesPage() {
               }}
               style={{
                 background: unpaidCreditTotal > 0 ? "#fffafb" : "#fff",
-                border: unpaidCreditTotal > 0 ? "1px solid #fecaca" : "1px solid #e2e8f0",
+                border: unpaidCreditTotal > 0 ? "1px solid #fecaca" : "1px solid #ebe4f5",
                 borderRadius: "12px",
                 padding: "18px 20px",
                 boxShadow: "0 2px 6px rgba(0,0,0,0.03)",
@@ -1021,7 +1021,7 @@ export default function ExpensesPage() {
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ fontSize: "12px", color: unpaidCreditTotal > 0 ? "#dc2626" : "#64748b", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>
+                <div style={{ fontSize: "12px", color: unpaidCreditTotal > 0 ? "#dc2626" : "#6b5b7e", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>
                   Unpaid Credit Bills
                 </div>
                 {unpaidCreditBills.length > 0 && (
@@ -1030,10 +1030,10 @@ export default function ExpensesPage() {
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: "26px", fontWeight: 900, color: unpaidCreditTotal > 0 ? "#dc2626" : "#0f172a", marginTop: "6px" }}>
+              <div style={{ fontSize: "26px", fontWeight: 900, color: unpaidCreditTotal > 0 ? "#dc2626" : "#1e0836", marginTop: "6px" }}>
                 ₹{formatMoney(unpaidCreditTotal)}
               </div>
-              <div style={{ fontSize: "12px", color: unpaidCreditTotal > 0 ? "#b91c1c" : "#64748b", marginTop: "4px", fontWeight: 600 }}>
+              <div style={{ fontSize: "12px", color: unpaidCreditTotal > 0 ? "#b91c1c" : "#6b5b7e", marginTop: "4px", fontWeight: 600 }}>
                 {unpaidCreditBills.length > 0 ? "Click to view & Mark Paid →" : "✓ No unpaid bills"}
               </div>
             </div>
@@ -1074,7 +1074,7 @@ export default function ExpensesPage() {
             style={{
               display: "flex",
               gap: "8px",
-              borderBottom: "2px solid #e2e8f0",
+              borderBottom: "2px solid #ebe4f5",
               marginBottom: "20px",
             }}
           >
@@ -1088,8 +1088,8 @@ export default function ExpensesPage() {
                 padding: "12px 20px",
                 border: "none",
                 background: "transparent",
-                borderBottom: activeTab === "expenses" ? "3px solid #2563eb" : "3px solid transparent",
-                color: activeTab === "expenses" ? "#2563eb" : "#64748b",
+                borderBottom: activeTab === "expenses" ? "3px solid #7c3aed" : "3px solid transparent",
+                color: activeTab === "expenses" ? "#7c3aed" : "#6b5b7e",
                 fontWeight: 800,
                 fontSize: "14px",
                 cursor: "pointer",
@@ -1109,7 +1109,7 @@ export default function ExpensesPage() {
                 border: "none",
                 background: "transparent",
                 borderBottom: activeTab === "khata" ? "3px solid #059669" : "3px solid transparent",
-                color: activeTab === "khata" ? "#059669" : "#64748b",
+                color: activeTab === "khata" ? "#059669" : "#6b5b7e",
                 fontWeight: 800,
                 fontSize: "14px",
                 cursor: "pointer",
@@ -1134,7 +1134,7 @@ export default function ExpensesPage() {
                 border: "none",
                 background: "transparent",
                 borderBottom: activeTab === "history" ? "3px solid #7c3aed" : "3px solid transparent",
-                color: activeTab === "history" ? "#7c3aed" : "#64748b",
+                color: activeTab === "history" ? "#7c3aed" : "#6b5b7e",
                 fontWeight: 800,
                 fontSize: "14px",
                 cursor: "pointer",
@@ -1158,7 +1158,7 @@ export default function ExpensesPage() {
                   background: "#ffffff",
                   padding: "14px 18px",
                   borderRadius: "10px",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid #ebe4f5",
                   marginBottom: "16px",
                   display: "flex",
                   flexWrap: "wrap",
@@ -1169,7 +1169,7 @@ export default function ExpensesPage() {
               >
                 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
                   {/* Status Pills */}
-                  <div style={{ display: "flex", background: "#f1f5f9", borderRadius: "8px", padding: "3px" }}>
+                  <div style={{ display: "flex", background: "#f3eef8", borderRadius: "8px", padding: "3px" }}>
                     <button
                       type="button"
                       onClick={() => setStatusFilter("all")}
@@ -1178,7 +1178,7 @@ export default function ExpensesPage() {
                         borderRadius: "6px",
                         border: "none",
                         background: statusFilter === "all" ? "#ffffff" : "transparent",
-                        color: statusFilter === "all" ? "#0f172a" : "#64748b",
+                        color: statusFilter === "all" ? "#1e0836" : "#6b5b7e",
                         fontWeight: statusFilter === "all" ? 800 : 600,
                         fontSize: "12px",
                         cursor: "pointer",
@@ -1228,7 +1228,7 @@ export default function ExpensesPage() {
                     style={{
                       padding: "8px 12px",
                       borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "13px",
                       background: "#ffffff",
                     }}
@@ -1248,7 +1248,7 @@ export default function ExpensesPage() {
                     style={{
                       padding: "8px 12px",
                       borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "13px",
                       background: "#ffffff",
                     }}
@@ -1283,11 +1283,11 @@ export default function ExpensesPage() {
               </div>
 
               {/* Table */}
-              <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
+              <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #ebe4f5", overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}>
                 <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
                     <thead>
-                      <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0", color: "#475569", fontWeight: 700 }}>
+                      <tr style={{ background: "#faf7fd", borderBottom: "2px solid #ebe4f5", color: "#4c3a63", fontWeight: 700 }}>
                         <th style={{ padding: "12px 16px" }}>Date</th>
                         <th style={{ padding: "12px 16px" }}>Bill #</th>
                         <th style={{ padding: "12px 16px" }}>Description / Item</th>
@@ -1301,7 +1301,7 @@ export default function ExpensesPage() {
                     <tbody>
                       {loading ? (
                         <tr>
-                          <td colSpan={8} style={{ padding: "40px", textAlign: "center", color: "#64748b" }}>
+                          <td colSpan={8} style={{ padding: "40px", textAlign: "center", color: "#6b5b7e" }}>
                             Loading expenses...
                           </td>
                         </tr>
@@ -1309,8 +1309,8 @@ export default function ExpensesPage() {
                         <tr>
                           <td colSpan={8} style={{ padding: "50px 20px", textAlign: "center" }}>
                             <div style={{ fontSize: "32px", marginBottom: "8px" }}>📝</div>
-                            <div style={{ fontWeight: 800, color: "#0f172a", fontSize: "15px" }}>No expenses match your filters</div>
-                            <div style={{ color: "#64748b", fontSize: "13px", marginTop: "4px", marginBottom: "16px" }}>
+                            <div style={{ fontWeight: 800, color: "#1e0836", fontSize: "15px" }}>No expenses match your filters</div>
+                            <div style={{ color: "#6b5b7e", fontSize: "13px", marginTop: "4px", marginBottom: "16px" }}>
                               Try resetting your filters or record a new expense.
                             </div>
                             {!isOwner && (
@@ -1318,7 +1318,7 @@ export default function ExpensesPage() {
                                 type="button"
                                 onClick={openNewExpenseModal}
                                 style={{
-                                  background: "#2563eb",
+                                  background: "#7c3aed",
                                   color: "#ffffff",
                                   border: "none",
                                   padding: "8px 16px",
@@ -1339,27 +1339,27 @@ export default function ExpensesPage() {
                           const isUnpaid = isUnpaidCreditExpense(exp.payment_method, exp.note);
 
                           return (
-                            <tr key={exp.id} style={{ borderBottom: "1px solid #f1f5f9", background: isUnpaid ? "#fffafb" : "#ffffff" }}>
-                              <td style={{ padding: "12px 16px", color: "#0f172a", fontWeight: 600, whiteSpace: "nowrap" }}>
+                            <tr key={exp.id} style={{ borderBottom: "1px solid #f3eef8", background: isUnpaid ? "#fffafb" : "#ffffff" }}>
+                              <td style={{ padding: "12px 16px", color: "#1e0836", fontWeight: 600, whiteSpace: "nowrap" }}>
                                 {formatDate(exp.expense_date)}
                               </td>
-                              <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#64748b", fontSize: "12px" }}>
+                              <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#6b5b7e", fontSize: "12px" }}>
                                 {exp.bill_number ? `#${exp.bill_number}` : `EXP-${String(exp.id).padStart(4, "0")}`}
                               </td>
                               <td style={{ padding: "12px 16px" }}>
-                                <div style={{ fontWeight: 700, color: "#0f172a" }}>{exp.title}</div>
+                                <div style={{ fontWeight: 700, color: "#1e0836" }}>{exp.title}</div>
                                 {exp.note && (
-                                  <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                                  <div style={{ fontSize: "11px", color: "#6b5b7e", marginTop: "2px" }}>
                                     {exp.note}
                                   </div>
                                 )}
                               </td>
                               <td style={{ padding: "12px 16px" }}>
-                                <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600, color: "#334155" }}>
+                                <span style={{ background: "#f3eef8", padding: "3px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600, color: "#4c3a63" }}>
                                   {exp.category}
                                 </span>
                               </td>
-                              <td style={{ padding: "12px 16px", fontWeight: 600, color: "#0f172a" }}>
+                              <td style={{ padding: "12px 16px", fontWeight: 600, color: "#1e0836" }}>
                                 {exp.vendor ? (
                                   <button
                                     type="button"
@@ -1370,7 +1370,7 @@ export default function ExpensesPage() {
                                     style={{
                                       border: "none",
                                       background: "transparent",
-                                      color: "#2563eb",
+                                      color: "#7c3aed",
                                       fontWeight: 700,
                                       cursor: "pointer",
                                       padding: 0,
@@ -1381,10 +1381,10 @@ export default function ExpensesPage() {
                                     🏪 {exp.vendor}
                                   </button>
                                 ) : (
-                                  <span style={{ color: "#94a3b8" }}>Direct / Store</span>
+                                  <span style={{ color: "#8a7b9b" }}>Direct / Store</span>
                                 )}
                               </td>
-                              <td style={{ padding: "12px 16px", textAlign: "right", fontWeight: 900, fontSize: "14px", color: isUnpaid ? "#dc2626" : "#0f172a" }}>
+                              <td style={{ padding: "12px 16px", textAlign: "right", fontWeight: 900, fontSize: "14px", color: isUnpaid ? "#dc2626" : "#1e0836" }}>
                                 ₹{formatMoney(exp.amount)}
                               </td>
                               <td style={{ padding: "12px 16px", whiteSpace: "nowrap" }}>
@@ -1397,7 +1397,7 @@ export default function ExpensesPage() {
                                     ✓ Paid ({exp.payment_method})
                                   </span>
                                 ) : (
-                                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", borderRadius: "6px", background: "#f8fafc", color: "#475569", border: "1px solid #e2e8f0", fontSize: "11px", fontWeight: 600 }}>
+                                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "4px 8px", borderRadius: "6px", background: "#faf7fd", color: "#4c3a63", border: "1px solid #ebe4f5", fontSize: "11px", fontWeight: 600 }}>
                                     ✓ Paid ({exp.payment_method})
                                   </span>
                                 )}
@@ -1439,9 +1439,9 @@ export default function ExpensesPage() {
                                         style={{
                                           padding: "5px 8px",
                                           borderRadius: "6px",
-                                          border: "1px solid #cbd5e1",
+                                          border: "1px solid #d4c2ec",
                                           background: "#ffffff",
-                                          color: "#475569",
+                                          color: "#4c3a63",
                                           fontSize: "11px",
                                           fontWeight: 600,
                                           cursor: "pointer",
@@ -1489,7 +1489,7 @@ export default function ExpensesPage() {
             <div>
               {/* Detailed statement view if selected */}
               {activeStatementVendor ? (
-                <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "20px 24px", marginBottom: "20px" }}>
+                <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #ebe4f5", padding: "20px 24px", marginBottom: "20px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
                     <div>
                       <button
@@ -1498,7 +1498,7 @@ export default function ExpensesPage() {
                         style={{
                           border: "none",
                           background: "transparent",
-                          color: "#2563eb",
+                          color: "#7c3aed",
                           fontSize: "13px",
                           fontWeight: 700,
                           cursor: "pointer",
@@ -1508,7 +1508,7 @@ export default function ExpensesPage() {
                       >
                         ← Back to All Suppliers
                       </button>
-                      <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 900, color: "#0f172a" }}>
+                      <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 900, color: "#1e0836" }}>
                         🏪 {activeStatementVendor.name} - Statement & Khata
                       </h2>
                     </div>
@@ -1548,7 +1548,7 @@ export default function ExpensesPage() {
                   <div style={{ overflowX: "auto" }}>
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
                       <thead>
-                        <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0", color: "#475569", fontWeight: 700 }}>
+                        <tr style={{ background: "#faf7fd", borderBottom: "2px solid #ebe4f5", color: "#4c3a63", fontWeight: 700 }}>
                           <th style={{ padding: "10px 14px" }}>Date</th>
                           <th style={{ padding: "10px 14px" }}>Type</th>
                           <th style={{ padding: "10px 14px" }}>Particulars / Ref</th>
@@ -1602,7 +1602,7 @@ export default function ExpensesPage() {
                           if (items.length === 0) {
                             return (
                               <tr>
-                                <td colSpan={6} style={{ padding: "30px", textAlign: "center", color: "#64748b" }}>
+                                <td colSpan={6} style={{ padding: "30px", textAlign: "center", color: "#6b5b7e" }}>
                                   No credit transactions found for this supplier.
                                 </td>
                               </tr>
@@ -1610,7 +1610,7 @@ export default function ExpensesPage() {
                           }
 
                           return items.map((it, idx) => (
-                            <tr key={idx} style={{ borderBottom: "1px solid #f1f5f9", background: it.type === "settlement" ? "#f0fdf4" : "#ffffff" }}>
+                            <tr key={idx} style={{ borderBottom: "1px solid #f3eef8", background: it.type === "settlement" ? "#f0fdf4" : "#ffffff" }}>
                               <td style={{ padding: "10px 14px", fontWeight: 600 }}>{formatDate(it.date)}</td>
                               <td style={{ padding: "10px 14px" }}>
                                 {it.type === "credit_bill" ? (
@@ -1629,7 +1629,7 @@ export default function ExpensesPage() {
                                   </span>
                                 )}
                               </td>
-                              <td style={{ padding: "10px 14px", fontWeight: 600, color: "#0f172a" }}>{it.title}</td>
+                              <td style={{ padding: "10px 14px", fontWeight: 600, color: "#1e0836" }}>{it.title}</td>
                               <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: "#dc2626" }}>
                                 {it.billAmt > 0 ? `+ ₹${formatMoney(it.billAmt)}` : "-"}
                               </td>
@@ -1744,7 +1744,7 @@ export default function ExpensesPage() {
                   background: "#ffffff",
                   padding: "16px 20px",
                   borderRadius: "12px",
-                  border: "1px solid #e2e8f0",
+                  border: "1px solid #ebe4f5",
                   marginBottom: "20px",
                   display: "flex",
                   flexWrap: "wrap",
@@ -1755,7 +1755,7 @@ export default function ExpensesPage() {
               >
                 {/* Left: Filter Pills */}
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", background: "#f1f5f9", borderRadius: "8px", padding: "3px" }}>
+                  <div style={{ display: "flex", background: "#f3eef8", borderRadius: "8px", padding: "3px" }}>
                     <button
                       type="button"
                       onClick={() => setSupplierFilter("all")}
@@ -1764,7 +1764,7 @@ export default function ExpensesPage() {
                         borderRadius: "6px",
                         border: "none",
                         background: supplierFilter === "all" ? "#ffffff" : "transparent",
-                        color: supplierFilter === "all" ? "#0f172a" : "#64748b",
+                        color: supplierFilter === "all" ? "#1e0836" : "#6b5b7e",
                         fontWeight: supplierFilter === "all" ? 800 : 600,
                         fontSize: "12px",
                         cursor: "pointer",
@@ -1811,8 +1811,8 @@ export default function ExpensesPage() {
                   <div
                     style={{
                       height: "36px",
-                      background: "#f8fafc",
-                      border: "1px solid #cbd5e1",
+                      background: "#faf7fd",
+                      border: "1px solid #d4c2ec",
                       borderRadius: "8px",
                       display: "flex",
                       alignItems: "center",
@@ -1821,7 +1821,7 @@ export default function ExpensesPage() {
                       width: "200px",
                     }}
                   >
-                    <span style={{ fontSize: "13px", color: "#94a3b8" }}>🔍</span>
+                    <span style={{ fontSize: "13px", color: "#8a7b9b" }}>🔍</span>
                     <input
                       type="text"
                       placeholder="Search supplier..."
@@ -1839,7 +1839,7 @@ export default function ExpensesPage() {
                       <button
                         type="button"
                         onClick={() => setSupplierSearch("")}
-                        style={{ border: "none", background: "transparent", cursor: "pointer", color: "#94a3b8", fontSize: "12px" }}
+                        style={{ border: "none", background: "transparent", cursor: "pointer", color: "#8a7b9b", fontSize: "12px" }}
                       >
                         ✕
                       </button>
@@ -1849,7 +1849,7 @@ export default function ExpensesPage() {
 
                 {/* Right: View Toggle (Cards vs Table) */}
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <div style={{ display: "flex", background: "#f1f5f9", borderRadius: "8px", padding: "3px" }}>
+                  <div style={{ display: "flex", background: "#f3eef8", borderRadius: "8px", padding: "3px" }}>
                     <button
                       type="button"
                       onClick={() => setSupplierViewMode("cards")}
@@ -1857,15 +1857,15 @@ export default function ExpensesPage() {
                         padding: "6px 14px",
                         borderRadius: "6px",
                         border: "none",
-                        background: supplierViewMode === "cards" ? "#2563eb" : "transparent",
-                        color: supplierViewMode === "cards" ? "#ffffff" : "#64748b",
+                        background: supplierViewMode === "cards" ? "#7c3aed" : "transparent",
+                        color: supplierViewMode === "cards" ? "#ffffff" : "#6b5b7e",
                         fontWeight: 800,
                         fontSize: "12px",
                         cursor: "pointer",
                         display: "inline-flex",
                         alignItems: "center",
                         gap: "6px",
-                        boxShadow: supplierViewMode === "cards" ? "0 1px 3px rgba(37, 99, 235, 0.25)" : "none",
+                        boxShadow: supplierViewMode === "cards" ? "0 1px 3px rgba(124, 58, 237, 0.25)" : "none",
                       }}
                     >
                       <span>🗂️</span> Cards View
@@ -1877,15 +1877,15 @@ export default function ExpensesPage() {
                         padding: "6px 14px",
                         borderRadius: "6px",
                         border: "none",
-                        background: supplierViewMode === "table" ? "#2563eb" : "transparent",
-                        color: supplierViewMode === "table" ? "#ffffff" : "#64748b",
+                        background: supplierViewMode === "table" ? "#7c3aed" : "transparent",
+                        color: supplierViewMode === "table" ? "#ffffff" : "#6b5b7e",
                         fontWeight: 800,
                         fontSize: "12px",
                         cursor: "pointer",
                         display: "inline-flex",
                         alignItems: "center",
                         gap: "6px",
-                        boxShadow: supplierViewMode === "table" ? "0 1px 3px rgba(37, 99, 235, 0.25)" : "none",
+                        boxShadow: supplierViewMode === "table" ? "0 1px 3px rgba(124, 58, 237, 0.25)" : "none",
                       }}
                     >
                       <span>📋</span> Table View
@@ -1897,10 +1897,10 @@ export default function ExpensesPage() {
               {/* VIEW 1: CARDS VIEW (DEFAULT & HIGHLY REQUESTED) */}
               {supplierViewMode === "cards" ? (
                 displayedVendors.length === 0 ? (
-                  <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "40px", textAlign: "center", color: "#64748b" }}>
+                  <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #ebe4f5", padding: "40px", textAlign: "center", color: "#6b5b7e" }}>
                     <div style={{ fontSize: "32px", marginBottom: "8px" }}>🏪</div>
-                    <div style={{ fontWeight: 800, color: "#0f172a", fontSize: "16px" }}>No supplier accounts match your filter</div>
-                    <div style={{ fontSize: "13px", color: "#64748b", marginTop: "4px" }}>
+                    <div style={{ fontWeight: 800, color: "#1e0836", fontSize: "16px" }}>No supplier accounts match your filter</div>
+                    <div style={{ fontSize: "13px", color: "#6b5b7e", marginTop: "4px" }}>
                       Try clearing your search or status filter.
                     </div>
                   </div>
@@ -1920,7 +1920,7 @@ export default function ExpensesPage() {
                           style={{
                             background: "#ffffff",
                             borderRadius: "14px",
-                            border: isDue ? "1.5px solid #fca5a5" : "1px solid #e2e8f0",
+                            border: isDue ? "1.5px solid #fca5a5" : "1px solid #ebe4f5",
                             boxShadow: isDue ? "0 4px 14px rgba(220, 38, 38, 0.08)" : "0 2px 6px rgba(0, 0, 0, 0.03)",
                             padding: "18px 20px",
                             display: "flex",
@@ -1935,11 +1935,11 @@ export default function ExpensesPage() {
                               <div style={{ minWidth: 0 }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                   <span style={{ fontSize: "20px" }}>🏪</span>
-                                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                  <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800, color: "#1e0836", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                     {vendor.name}
                                   </h3>
                                 </div>
-                                <div style={{ fontSize: "12px", color: "#64748b", marginTop: "3px" }}>
+                                <div style={{ fontSize: "12px", color: "#6b5b7e", marginTop: "3px" }}>
                                   {vendor.creditBillCount > 0 ? `${vendor.creditBillCount} credit bills` : `${vendor.billCount} bills`}
                                   {vendor.lastDate ? ` • Last: ${formatDate(vendor.lastDate)}` : ""}
                                 </div>
@@ -1962,8 +1962,8 @@ export default function ExpensesPage() {
                                 display: "grid",
                                 gridTemplateColumns: "1fr 1fr",
                                 gap: "10px",
-                                background: isDue ? "#fffafb" : "#f8fafc",
-                                border: isDue ? "1px solid #fee2e2" : "1px solid #f1f5f9",
+                                background: isDue ? "#fffafb" : "#faf7fd",
+                                border: isDue ? "1px solid #fee2e2" : "1px solid #f3eef8",
                                 padding: "12px 14px",
                                 borderRadius: "10px",
                                 margin: "14px 0",
@@ -1971,21 +1971,21 @@ export default function ExpensesPage() {
                               }}
                             >
                               <div>
-                                <span style={{ color: "#64748b", fontSize: "11px", fontWeight: 600, display: "block" }}>Total Purchases</span>
-                                <div style={{ fontWeight: 800, color: "#0f172a", fontSize: "14px", marginTop: "2px" }}>
+                                <span style={{ color: "#6b5b7e", fontSize: "11px", fontWeight: 600, display: "block" }}>Total Purchases</span>
+                                <div style={{ fontWeight: 800, color: "#1e0836", fontSize: "14px", marginTop: "2px" }}>
                                   ₹{formatMoney(vendor.totalBilled)}
                                 </div>
                               </div>
 
                               <div>
-                                <span style={{ color: "#64748b", fontSize: "11px", fontWeight: 600, display: "block" }}>Credit Taken</span>
+                                <span style={{ color: "#6b5b7e", fontSize: "11px", fontWeight: 600, display: "block" }}>Credit Taken</span>
                                 <div style={{ fontWeight: 800, color: "#dc2626", fontSize: "14px", marginTop: "2px" }}>
                                   ₹{formatMoney(vendor.totalCredit)}
                                 </div>
                               </div>
 
                               <div>
-                                <span style={{ color: "#64748b", fontSize: "11px", fontWeight: 600, display: "block" }}>Amount Cleared</span>
+                                <span style={{ color: "#6b5b7e", fontSize: "11px", fontWeight: 600, display: "block" }}>Amount Cleared</span>
                                 <div style={{ fontWeight: 800, color: "#059669", fontSize: "14px", marginTop: "2px" }}>
                                   ₹{formatMoney(vendor.totalCleared)}
                                 </div>
@@ -2034,9 +2034,9 @@ export default function ExpensesPage() {
                               onClick={() => setStatementVendor(vendor.name)}
                               style={{
                                 flex: isDue && !isOwner ? "0 0 auto" : 1,
-                                border: "1px solid #cbd5e1",
+                                border: "1px solid #d4c2ec",
                                 background: "#ffffff",
-                                color: "#334155",
+                                color: "#4c3a63",
                                 padding: "9px 14px",
                                 borderRadius: "8px",
                                 fontWeight: 700,
@@ -2058,16 +2058,16 @@ export default function ExpensesPage() {
                 )
               ) : (
                 /* VIEW 2: TABLE VIEW */
-                <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
-                  <div style={{ padding: "16px 20px", borderBottom: "1px solid #e2e8f0" }}>
-                    <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800, color: "#0f172a" }}>
+                <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #ebe4f5", overflow: "hidden" }}>
+                  <div style={{ padding: "16px 20px", borderBottom: "1px solid #ebe4f5" }}>
+                    <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800, color: "#1e0836" }}>
                       📋 Supplier Accounts Table ({displayedVendors.length})
                     </h3>
                   </div>
                   <div style={{ overflowX: "auto" }}>
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
                       <thead>
-                        <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0", color: "#475569", fontWeight: 700 }}>
+                        <tr style={{ background: "#faf7fd", borderBottom: "2px solid #ebe4f5", color: "#4c3a63", fontWeight: 700 }}>
                           <th style={{ padding: "12px 16px" }}>Supplier Name</th>
                           <th style={{ padding: "12px 16px", textAlign: "right" }}>Total Purchases</th>
                           <th style={{ padding: "12px 16px", textAlign: "right" }}>Credit Taken</th>
@@ -2080,14 +2080,14 @@ export default function ExpensesPage() {
                       <tbody>
                         {displayedVendors.length === 0 ? (
                           <tr>
-                            <td colSpan={7} style={{ padding: "30px", textAlign: "center", color: "#64748b" }}>
+                            <td colSpan={7} style={{ padding: "30px", textAlign: "center", color: "#6b5b7e" }}>
                               No suppliers found matching filter.
                             </td>
                           </tr>
                         ) : (
                           displayedVendors.map((v) => (
-                            <tr key={v.name} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                              <td style={{ padding: "12px 16px", fontWeight: 700, color: "#0f172a" }}>
+                            <tr key={v.name} style={{ borderBottom: "1px solid #f3eef8" }}>
+                              <td style={{ padding: "12px 16px", fontWeight: 700, color: "#1e0836" }}>
                                 🏪 {v.name}
                               </td>
                               <td style={{ padding: "12px 16px", textAlign: "right", fontWeight: 600 }}>
@@ -2139,9 +2139,9 @@ export default function ExpensesPage() {
                                     style={{
                                       padding: "4px 8px",
                                       borderRadius: "6px",
-                                      border: "1px solid #cbd5e1",
+                                      border: "1px solid #d4c2ec",
                                       background: "#ffffff",
-                                      color: "#475569",
+                                      color: "#4c3a63",
                                       fontSize: "11px",
                                       fontWeight: 600,
                                       cursor: "pointer",
@@ -2166,16 +2166,16 @@ export default function ExpensesPage() {
           {/* TAB 3: SETTLEMENT HISTORY */}
           {/* ======================================================== */}
           {activeTab === "history" && (
-            <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
-              <div style={{ padding: "16px 20px", borderBottom: "1px solid #e2e8f0" }}>
-                <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800, color: "#0f172a" }}>
+            <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #ebe4f5", overflow: "hidden" }}>
+              <div style={{ padding: "16px 20px", borderBottom: "1px solid #ebe4f5" }}>
+                <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800, color: "#1e0836" }}>
                   📜 All Settlement Payments ({settlements.length})
                 </h3>
               </div>
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
                   <thead>
-                    <tr style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0", color: "#475569", fontWeight: 700 }}>
+                    <tr style={{ background: "#faf7fd", borderBottom: "2px solid #ebe4f5", color: "#4c3a63", fontWeight: 700 }}>
                       <th style={{ padding: "12px 16px" }}>Date</th>
                       <th style={{ padding: "12px 16px" }}>Settlement ID</th>
                       <th style={{ padding: "12px 16px" }}>Supplier / Payee</th>
@@ -2188,20 +2188,20 @@ export default function ExpensesPage() {
                   <tbody>
                     {settlements.length === 0 ? (
                       <tr>
-                        <td colSpan={7} style={{ padding: "30px", textAlign: "center", color: "#64748b" }}>
+                        <td colSpan={7} style={{ padding: "30px", textAlign: "center", color: "#6b5b7e" }}>
                           No settlements recorded yet.
                         </td>
                       </tr>
                     ) : (
                       settlements.map((s) => (
-                        <tr key={s.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                          <td style={{ padding: "12px 16px", fontWeight: 600, color: "#0f172a", whiteSpace: "nowrap" }}>
+                        <tr key={s.id} style={{ borderBottom: "1px solid #f3eef8" }}>
+                          <td style={{ padding: "12px 16px", fontWeight: 600, color: "#1e0836", whiteSpace: "nowrap" }}>
                             {formatDate(s.settlement_date)}
                           </td>
-                          <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#64748b" }}>
+                          <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "#6b5b7e" }}>
                             SETTLE-{String(s.id).padStart(4, "0")}
                           </td>
-                          <td style={{ padding: "12px 16px", fontWeight: 700, color: "#0f172a" }}>
+                          <td style={{ padding: "12px 16px", fontWeight: 700, color: "#1e0836" }}>
                             🏪 {s.vendor}
                           </td>
                           <td style={{ padding: "12px 16px" }}>
@@ -2209,8 +2209,8 @@ export default function ExpensesPage() {
                               {s.payment_mode}
                             </span>
                           </td>
-                          <td style={{ padding: "12px 16px", color: "#64748b", fontSize: "12px" }}>
-                            {s.reference_no && <div style={{ fontWeight: 600, color: "#334155" }}>Ref: {s.reference_no}</div>}
+                          <td style={{ padding: "12px 16px", color: "#6b5b7e", fontSize: "12px" }}>
+                            {s.reference_no && <div style={{ fontWeight: 600, color: "#4c3a63" }}>Ref: {s.reference_no}</div>}
                             {s.note && <div>{s.note}</div>}
                           </td>
                           <td style={{ padding: "12px 16px", textAlign: "right", fontWeight: 900, color: "#059669", fontSize: "14px" }}>
@@ -2276,7 +2276,7 @@ export default function ExpensesPage() {
               boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
             }}
           >
-            <div style={{ background: "#2563eb", color: "#ffffff", padding: "18px 22px", borderRadius: "16px 16px 0 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ background: "#7c3aed", color: "#ffffff", padding: "18px 22px", borderRadius: "16px 16px 0 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 900 }}>
                   {editingExpenseId ? "✏️ Edit Expense" : "＋ Record New Expense"}
@@ -2306,7 +2306,7 @@ export default function ExpensesPage() {
             <form onSubmit={handleSaveExpense} style={{ padding: "20px 22px" }}>
               {!editingExpenseId && (
                 <div style={{ marginBottom: "16px" }}>
-                  <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#64748b", textTransform: "uppercase", marginBottom: "6px" }}>
+                  <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#6b5b7e", textTransform: "uppercase", marginBottom: "6px" }}>
                     Quick Select Common Items:
                   </label>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
@@ -2321,11 +2321,11 @@ export default function ExpensesPage() {
                         style={{
                           padding: "4px 8px",
                           borderRadius: "6px",
-                          border: "1px solid #cbd5e1",
-                          background: "#f8fafc",
+                          border: "1px solid #d4c2ec",
+                          background: "#faf7fd",
                           fontSize: "11px",
                           fontWeight: 600,
-                          color: "#334155",
+                          color: "#4c3a63",
                           cursor: "pointer",
                         }}
                       >
@@ -2337,7 +2337,7 @@ export default function ExpensesPage() {
               )}
 
               <div style={{ marginBottom: "16px" }}>
-                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                   What did you buy? (Item / Description) *
                 </label>
                 <input
@@ -2351,7 +2351,7 @@ export default function ExpensesPage() {
                     width: "100%",
                     padding: "10px 12px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #d4c2ec",
                     fontSize: "14px",
                   }}
                 />
@@ -2359,11 +2359,11 @@ export default function ExpensesPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "16px" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                     Amount (₹) *
                   </label>
                   <div style={{ position: "relative" }}>
-                    <span style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", fontSize: "16px", fontWeight: 800, color: "#2563eb" }}>
+                    <span style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", fontSize: "16px", fontWeight: 800, color: "#7c3aed" }}>
                       ₹
                     </span>
                     <input
@@ -2378,17 +2378,17 @@ export default function ExpensesPage() {
                         width: "100%",
                         padding: "10px 12px 10px 30px",
                         borderRadius: "8px",
-                        border: "1px solid #cbd5e1",
+                        border: "1px solid #d4c2ec",
                         fontSize: "16px",
                         fontWeight: 800,
-                        color: "#0f172a",
+                        color: "#1e0836",
                       }}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                  <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                     Category *
                   </label>
                   <select
@@ -2398,7 +2398,7 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "10px 12px",
                       borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "13px",
                       background: "#ffffff",
                     }}
@@ -2414,7 +2414,7 @@ export default function ExpensesPage() {
 
               {/* PAYMENT TYPE TOGGLE */}
               <div style={{ marginBottom: "16px" }}>
-                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                   Payment Method *
                 </label>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
@@ -2424,9 +2424,9 @@ export default function ExpensesPage() {
                     style={{
                       padding: "12px 14px",
                       borderRadius: "8px",
-                      border: formPaymentType === "direct" ? "2px solid #059669" : "1px solid #cbd5e1",
+                      border: formPaymentType === "direct" ? "2px solid #059669" : "1px solid #d4c2ec",
                       background: formPaymentType === "direct" ? "#ecfdf5" : "#ffffff",
-                      color: formPaymentType === "direct" ? "#065f46" : "#475569",
+                      color: formPaymentType === "direct" ? "#065f46" : "#4c3a63",
                       fontWeight: 800,
                       fontSize: "13px",
                       cursor: "pointer",
@@ -2445,9 +2445,9 @@ export default function ExpensesPage() {
                     style={{
                       padding: "12px 14px",
                       borderRadius: "8px",
-                      border: formPaymentType === "credit" ? "2px solid #dc2626" : "1px solid #cbd5e1",
+                      border: formPaymentType === "credit" ? "2px solid #dc2626" : "1px solid #d4c2ec",
                       background: formPaymentType === "credit" ? "#fef2f2" : "#ffffff",
-                      color: formPaymentType === "credit" ? "#991b1b" : "#475569",
+                      color: formPaymentType === "credit" ? "#991b1b" : "#4c3a63",
                       fontWeight: 800,
                       fontSize: "13px",
                       cursor: "pointer",
@@ -2465,7 +2465,7 @@ export default function ExpensesPage() {
               {/* Direct paid method chips */}
               {formPaymentType === "direct" && (
                 <div style={{ marginBottom: "16px" }}>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#475569", marginBottom: "4px" }}>
+                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#4c3a63", marginBottom: "4px" }}>
                     Paid Via:
                   </label>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
@@ -2477,9 +2477,9 @@ export default function ExpensesPage() {
                         style={{
                           padding: "6px 12px",
                           borderRadius: "6px",
-                          border: formDirectMethod === pm ? "1px solid #059669" : "1px solid #cbd5e1",
+                          border: formDirectMethod === pm ? "1px solid #059669" : "1px solid #d4c2ec",
                           background: formDirectMethod === pm ? "#059669" : "#ffffff",
-                          color: formDirectMethod === pm ? "#ffffff" : "#334155",
+                          color: formDirectMethod === pm ? "#ffffff" : "#4c3a63",
                           fontSize: "12px",
                           fontWeight: 700,
                           cursor: "pointer",
@@ -2494,7 +2494,7 @@ export default function ExpensesPage() {
 
               {/* Supplier / Vendor */}
               <div style={{ marginBottom: "16px" }}>
-                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                   Supplier / Vendor Name {formPaymentType === "credit" && <span style={{ color: "#dc2626" }}>* (Required for Khata)</span>}
                 </label>
                 <input
@@ -2508,7 +2508,7 @@ export default function ExpensesPage() {
                     width: "100%",
                     padding: "10px 12px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #d4c2ec",
                     fontSize: "13px",
                   }}
                 />
@@ -2522,7 +2522,7 @@ export default function ExpensesPage() {
               {/* Date & Bill # */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "16px" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>
+                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#1e0836", marginBottom: "4px" }}>
                     Date *
                   </label>
                   <input
@@ -2534,13 +2534,13 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "13px",
                     }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>
+                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#1e0836", marginBottom: "4px" }}>
                     Invoice / Bill # (Optional)
                   </label>
                   <input
@@ -2552,7 +2552,7 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "9px 12px",
                       borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "13px",
                     }}
                   />
@@ -2561,7 +2561,7 @@ export default function ExpensesPage() {
 
               {/* Remarks */}
               <div style={{ marginBottom: "20px" }}>
-                <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#1e0836", marginBottom: "4px" }}>
                   Remarks / Note (Optional)
                 </label>
                 <input
@@ -2573,7 +2573,7 @@ export default function ExpensesPage() {
                     width: "100%",
                     padding: "9px 12px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #d4c2ec",
                     fontSize: "13px",
                   }}
                 />
@@ -2587,9 +2587,9 @@ export default function ExpensesPage() {
                   style={{
                     padding: "10px 16px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #d4c2ec",
                     background: "#ffffff",
-                    color: "#475569",
+                    color: "#4c3a63",
                     fontWeight: 600,
                     fontSize: "13px",
                     cursor: "pointer",
@@ -2604,7 +2604,7 @@ export default function ExpensesPage() {
                     padding: "10px 22px",
                     borderRadius: "8px",
                     border: "none",
-                    background: "#2563eb",
+                    background: "#7c3aed",
                     color: "#ffffff",
                     fontWeight: 800,
                     fontSize: "14px",
@@ -2676,8 +2676,8 @@ export default function ExpensesPage() {
               {/* Bill Details Box */}
               <div
                 style={{
-                  background: "#f8fafc",
-                  border: "1px solid #e2e8f0",
+                  background: "#faf7fd",
+                  border: "1px solid #ebe4f5",
                   borderRadius: "10px",
                   padding: "12px 16px",
                   marginBottom: "16px",
@@ -2687,8 +2687,8 @@ export default function ExpensesPage() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}>Supplier:</div>
-                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#0f172a" }}>
+                  <div style={{ fontSize: "11px", color: "#6b5b7e", fontWeight: 600 }}>Supplier:</div>
+                  <div style={{ fontSize: "14px", fontWeight: 800, color: "#1e0836" }}>
                     🏪 {targetExpense.vendor || "Direct / Store"}
                   </div>
                 </div>
@@ -2703,7 +2703,7 @@ export default function ExpensesPage() {
               {/* Settlement Amount & Quick Chips */}
               <div style={{ marginBottom: "16px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                  <label style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>
+                  <label style={{ fontSize: "13px", fontWeight: 700, color: "#1e0836" }}>
                     Settlement Amount (₹) *
                   </label>
                   <div style={{ display: "flex", gap: "6px" }}>
@@ -2759,10 +2759,10 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "10px 12px 10px 30px",
                       borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "16px",
                       fontWeight: 800,
-                      color: "#0f172a",
+                      color: "#1e0836",
                     }}
                   />
                 </div>
@@ -2775,7 +2775,7 @@ export default function ExpensesPage() {
 
               {/* Payment Mode Selection */}
               <div style={{ marginBottom: "16px" }}>
-                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                   Paid Via (Mode) *
                 </label>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "6px" }}>
@@ -2787,9 +2787,9 @@ export default function ExpensesPage() {
                       style={{
                         padding: "8px 10px",
                         borderRadius: "6px",
-                        border: markPaidMode === pm ? "1px solid #16a34a" : "1px solid #cbd5e1",
+                        border: markPaidMode === pm ? "1px solid #16a34a" : "1px solid #d4c2ec",
                         background: markPaidMode === pm ? "#16a34a" : "#ffffff",
-                        color: markPaidMode === pm ? "#ffffff" : "#334155",
+                        color: markPaidMode === pm ? "#ffffff" : "#4c3a63",
                         fontSize: "12px",
                         fontWeight: 700,
                         cursor: "pointer",
@@ -2804,7 +2804,7 @@ export default function ExpensesPage() {
               {/* Payment Date & Reference */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "16px" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>
+                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#1e0836", marginBottom: "4px" }}>
                     Payment Date *
                   </label>
                   <input
@@ -2816,13 +2816,13 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "8px 10px",
                       borderRadius: "6px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "12px",
                     }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>
+                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#1e0836", marginBottom: "4px" }}>
                     Reference / UTR # (Optional)
                   </label>
                   <input
@@ -2834,7 +2834,7 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "8px 10px",
                       borderRadius: "6px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "12px",
                     }}
                   />
@@ -2849,9 +2849,9 @@ export default function ExpensesPage() {
                   style={{
                     padding: "10px 16px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #d4c2ec",
                     background: "#ffffff",
-                    color: "#475569",
+                    color: "#4c3a63",
                     fontWeight: 600,
                     fontSize: "13px",
                     cursor: "pointer",
@@ -2936,7 +2936,7 @@ export default function ExpensesPage() {
 
             <form onSubmit={handleSaveSettlement} style={{ padding: "20px 22px" }}>
               <div style={{ marginBottom: "16px" }}>
-                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                   Supplier / Vendor Account *
                 </label>
                 <input
@@ -2950,7 +2950,7 @@ export default function ExpensesPage() {
                     width: "100%",
                     padding: "10px 12px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #d4c2ec",
                     fontSize: "14px",
                     fontWeight: 700,
                   }}
@@ -2965,7 +2965,7 @@ export default function ExpensesPage() {
 
                 {dueVendors.length > 0 && (
                   <div style={{ marginTop: "8px" }}>
-                    <span style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}>Suppliers with dues:</span>
+                    <span style={{ fontSize: "11px", color: "#6b5b7e", fontWeight: 600 }}>Suppliers with dues:</span>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "4px" }}>
                       {dueVendors.map((v) => (
                         <button
@@ -2979,9 +2979,9 @@ export default function ExpensesPage() {
                           style={{
                             padding: "3px 8px",
                             borderRadius: "12px",
-                            border: settleVendor.toLowerCase() === v.name.toLowerCase() ? "1px solid #059669" : "1px solid #cbd5e1",
-                            background: settleVendor.toLowerCase() === v.name.toLowerCase() ? "#059669" : "#f8fafc",
-                            color: settleVendor.toLowerCase() === v.name.toLowerCase() ? "#ffffff" : "#334155",
+                            border: settleVendor.toLowerCase() === v.name.toLowerCase() ? "1px solid #059669" : "1px solid #d4c2ec",
+                            background: settleVendor.toLowerCase() === v.name.toLowerCase() ? "#059669" : "#faf7fd",
+                            color: settleVendor.toLowerCase() === v.name.toLowerCase() ? "#ffffff" : "#4c3a63",
                             fontSize: "11px",
                             fontWeight: 700,
                             cursor: "pointer",
@@ -3009,8 +3009,8 @@ export default function ExpensesPage() {
                   }}
                 >
                   <div>
-                    <span style={{ fontSize: "11px", color: "#64748b", fontWeight: 600 }}>Total Credit Taken:</span>
-                    <div style={{ fontWeight: 700, color: "#0f172a" }}>₹{formatMoney(activeSettleVendorData.totalCredit)}</div>
+                    <span style={{ fontSize: "11px", color: "#6b5b7e", fontWeight: 600 }}>Total Credit Taken:</span>
+                    <div style={{ fontWeight: 700, color: "#1e0836" }}>₹{formatMoney(activeSettleVendorData.totalCredit)}</div>
                   </div>
                   <div>
                     <span style={{ fontSize: "11px", color: "#059669", fontWeight: 600 }}>Already Cleared:</span>
@@ -3029,7 +3029,7 @@ export default function ExpensesPage() {
 
               <div style={{ marginBottom: "16px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                  <label style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>
+                  <label style={{ fontSize: "13px", fontWeight: 700, color: "#1e0836" }}>
                     Payment Amount (₹) *
                   </label>
                   {activeSettleVendorData && activeSettleVendorData.pendingBalance > 0 && (
@@ -3086,17 +3086,17 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "10px 12px 10px 30px",
                       borderRadius: "8px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "16px",
                       fontWeight: 800,
-                      color: "#0f172a",
+                      color: "#1e0836",
                     }}
                   />
                 </div>
               </div>
 
               <div style={{ marginBottom: "16px" }}>
-                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 700, color: "#1e0836", marginBottom: "6px" }}>
                   Paid Mode *
                 </label>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "6px" }}>
@@ -3108,9 +3108,9 @@ export default function ExpensesPage() {
                       style={{
                         padding: "8px 10px",
                         borderRadius: "6px",
-                        border: settleMode === pm ? "1px solid #059669" : "1px solid #cbd5e1",
+                        border: settleMode === pm ? "1px solid #059669" : "1px solid #d4c2ec",
                         background: settleMode === pm ? "#059669" : "#ffffff",
-                        color: settleMode === pm ? "#ffffff" : "#334155",
+                        color: settleMode === pm ? "#ffffff" : "#4c3a63",
                         fontSize: "12px",
                         fontWeight: 700,
                         cursor: "pointer",
@@ -3124,7 +3124,7 @@ export default function ExpensesPage() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "16px" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>
+                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#1e0836", marginBottom: "4px" }}>
                     Date *
                   </label>
                   <input
@@ -3136,13 +3136,13 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "8px 10px",
                       borderRadius: "6px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "12px",
                     }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#0f172a", marginBottom: "4px" }}>
+                  <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#1e0836", marginBottom: "4px" }}>
                     Ref / Cheque # (Optional)
                   </label>
                   <input
@@ -3154,7 +3154,7 @@ export default function ExpensesPage() {
                       width: "100%",
                       padding: "8px 10px",
                       borderRadius: "6px",
-                      border: "1px solid #cbd5e1",
+                      border: "1px solid #d4c2ec",
                       fontSize: "12px",
                     }}
                   />
@@ -3168,9 +3168,9 @@ export default function ExpensesPage() {
                   style={{
                     padding: "10px 16px",
                     borderRadius: "8px",
-                    border: "1px solid #cbd5e1",
+                    border: "1px solid #d4c2ec",
                     background: "#ffffff",
-                    color: "#475569",
+                    color: "#4c3a63",
                     fontWeight: 600,
                     fontSize: "13px",
                     cursor: "pointer",

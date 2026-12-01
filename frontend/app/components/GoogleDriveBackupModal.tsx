@@ -615,7 +615,7 @@ export function GoogleDriveBackupModal({ isOpen, onClose }: GoogleDriveBackupMod
                         display: "inline-flex",
                         alignItems: "center",
                         gap: "6px",
-                        background: "#2563eb",
+                        background: "#7c3aed",
                         color: "#ffffff",
                         padding: "8px 16px",
                         borderRadius: "8px",
@@ -848,7 +848,7 @@ export function GoogleDriveBackupModal({ isOpen, onClose }: GoogleDriveBackupMod
                     gap: "8px",
                     background: loading
                       ? "#94a3b8"
-                      : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+                      : "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: "8px",
@@ -856,7 +856,7 @@ export function GoogleDriveBackupModal({ isOpen, onClose }: GoogleDriveBackupMod
                     fontWeight: 800,
                     fontSize: "13.5px",
                     cursor: loading ? "not-allowed" : "pointer",
-                    boxShadow: "0 4px 14px rgba(37, 99, 235, 0.3)",
+                    boxShadow: "0 4px 14px rgba(124, 58, 237, 0.3)",
                   }}
                 >
                   <span>☁️</span>
@@ -1007,7 +1007,7 @@ export function GoogleDriveBackupModal({ isOpen, onClose }: GoogleDriveBackupMod
                     gap: "8px",
                     background: loading
                       ? "#94a3b8"
-                      : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+                      : "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: "8px",
@@ -1015,7 +1015,7 @@ export function GoogleDriveBackupModal({ isOpen, onClose }: GoogleDriveBackupMod
                     fontWeight: 800,
                     fontSize: "13.5px",
                     cursor: loading ? "not-allowed" : "pointer",
-                    boxShadow: "0 4px 14px rgba(37, 99, 235, 0.3)",
+                    boxShadow: "0 4px 14px rgba(124, 58, 237, 0.3)",
                   }}
                 >
                   <span>☁️</span>
@@ -1068,13 +1068,13 @@ export function GoogleDriveBackupModal({ isOpen, onClose }: GoogleDriveBackupMod
                       target="_blank"
                       rel="noreferrer"
                       style={{
-                        color: "#2563eb",
+                        color: "#6d28d9",
                         fontWeight: 700,
                         textDecoration: "none",
-                        background: "#eff6ff",
+                        background: "#f5f3ff",
                         padding: "4px 10px",
                         borderRadius: "6px",
-                        border: "1px solid #bfdbfe",
+                        border: "1px solid #ddd6fe",
                       }}
                     >
                       🔗 Open in Drive

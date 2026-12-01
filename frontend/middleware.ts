@@ -23,15 +23,23 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // 4. If already authenticated and visiting /login -> redirect to home page
+  // 4. If already authenticated and visiting /login -> redirect to home page or portal
   if (role && pathname === "/login") {
+    if (role === "staff" || role === "kitchen_staff") {
+      return NextResponse.redirect(new URL("/my-work", request.url));
+    }
     if (role === "manager") {
       return NextResponse.redirect(new URL("/staff", request.url));
     }
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  // 5. If manager tries to access any non-staff/kitchen route -> redirect strictly to /staff
+  // 5. If staff or kitchen_staff tries to access any non-my-work route -> redirect strictly to /my-work
+  if ((role === "staff" || role === "kitchen_staff") && pathname !== "/my-work") {
+    return NextResponse.redirect(new URL("/my-work", request.url));
+  }
+
+  // 6. If manager tries to access any non-staff/kitchen route -> redirect strictly to /staff
   if (role === "manager" && !pathname.startsWith("/staff") && !pathname.startsWith("/kitchen") && pathname !== "/login") {
     return NextResponse.redirect(new URL("/staff", request.url));
   }

@@ -1358,24 +1358,9 @@ export default function SettingsPage() {
                       Full Access
                     </span>
                   </div>
-                  <p style={{ margin: "0 0 10px 0", fontSize: "12px", color: "#6c5e7e", lineHeight: 1.4 }}>
+                  <p style={{ margin: "0", fontSize: "12px", color: "#6c5e7e", lineHeight: 1.4 }}>
                     Complete read, create, update, and deletion authority across all modules, accounting, and system configurations.
                   </p>
-                  <div
-                    style={{
-                      background: "#faf8fd",
-                      border: "1px dashed #dcd2ea",
-                      borderRadius: "6px",
-                      padding: "7px 10px",
-                      fontSize: "11px",
-                      color: "#4a3c60",
-                      display: "flex",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <span>Default Login:</span>
-                    <strong>admin / admin123</strong>
-                  </div>
                 </div>
 
                 {/* Owner Card */}
@@ -1407,24 +1392,9 @@ export default function SettingsPage() {
                       Read Only
                     </span>
                   </div>
-                  <p style={{ margin: "0 0 10px 0", fontSize: "12px", color: "#6c5e7e", lineHeight: 1.4 }}>
+                  <p style={{ margin: "0", fontSize: "12px", color: "#6c5e7e", lineHeight: 1.4 }}>
                     Executive view of all events, reports, and financial balances. Add, edit, and delete operations are safely disabled.
                   </p>
-                  <div
-                    style={{
-                      background: "#fffbeb",
-                      border: "1px dashed #fde68a",
-                      borderRadius: "6px",
-                      padding: "7px 10px",
-                      fontSize: "11px",
-                      color: "#78350f",
-                      display: "flex",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <span>Default Login:</span>
-                    <strong>owner / owner123</strong>
-                  </div>
                 </div>
 
                 {/* Manager Card */}
@@ -1456,24 +1426,9 @@ export default function SettingsPage() {
                       Staff / Wages
                     </span>
                   </div>
-                  <p style={{ margin: "0 0 10px 0", fontSize: "12px", color: "#6c5e7e", lineHeight: 1.4 }}>
+                  <p style={{ margin: "0", fontSize: "12px", color: "#6c5e7e", lineHeight: 1.4 }}>
                     Operational portal focused exclusively on staff roster management and wage payment disbursements.
                   </p>
-                  <div
-                    style={{
-                      background: "#eff6ff",
-                      border: "1px dashed #bfdbfe",
-                      borderRadius: "6px",
-                      padding: "7px 10px",
-                      fontSize: "11px",
-                      color: "#1e3a8a",
-                      display: "flex",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <span>Default Login:</span>
-                    <strong>manager / manager123</strong>
-                  </div>
                 </div>
               </div>
 

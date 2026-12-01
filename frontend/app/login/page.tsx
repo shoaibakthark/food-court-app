@@ -18,7 +18,9 @@ export default function LoginPage() {
   useEffect(() => {
     const existing = getAuthUser();
     if (existing) {
-      if (existing.role === "manager") {
+      if (existing.role === "staff" || existing.role === "kitchen_staff") {
+        router.replace("/my-work");
+      } else if (existing.role === "manager") {
         router.replace("/staff");
       } else {
         router.replace("/");
@@ -62,8 +64,14 @@ export default function LoginPage() {
       const userData = await res.json();
       setAuthUser(userData);
 
-      // Clean redirect to dashboard or staff page
-      window.location.href = userData.role === "manager" ? "/staff" : "/";
+      // Clean redirect to dashboard, staff page, or my-work portal
+      if (userData.role === "staff" || userData.role === "kitchen_staff") {
+        window.location.href = "/my-work";
+      } else if (userData.role === "manager") {
+        window.location.href = "/staff";
+      } else {
+        window.location.href = "/";
+      }
     } catch (err: any) {
       if (err.name === "TypeError" && (err.message?.includes("fetch") || err.message?.includes("NetworkError"))) {
         setError("Unable to connect to backend server. Please check your connection.");
@@ -85,7 +93,7 @@ export default function LoginPage() {
         alignItems: "center",
         background: "radial-gradient(circle at 50% 15%, #250b44 0%, #120422 100%)",
         padding: "clamp(16px, 4vw, 32px)",
-        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        fontFamily: "var(--font-sans, inherit)",
       }}
     >
       <div
@@ -170,13 +178,13 @@ export default function LoginPage() {
                   letterSpacing: "0.2px",
                 }}
               >
-                Username
+                Username / Mobile Number
               </label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter your username"
+                placeholder="Enter your username or mobile number"
                 required
                 autoFocus
                 style={{
@@ -304,101 +312,6 @@ export default function LoginPage() {
               )}
             </button>
           </form>
-
-          {/* Quick Fill Demo Roles */}
-          <div
-            style={{
-              marginTop: "20px",
-              background: "#faf8fe",
-              borderRadius: "10px",
-              padding: "12px 14px",
-              border: "1px dashed #d8cce8",
-            }}
-          >
-            <div
-              style={{
-                fontSize: "11px",
-                fontWeight: 700,
-                color: "#6b5b82",
-                textTransform: "uppercase",
-                letterSpacing: "0.5px",
-                marginBottom: "8px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <span>⚡ Quick Sign-In Profiles</span>
-              <span style={{ fontSize: "10px", color: "#8b7a9f", fontWeight: 500 }}>Click to fill</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "6px" }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setUsername("admin");
-                  setPassword("admin123");
-                  setError(null);
-                }}
-                style={{
-                  background: username === "admin" ? "#eedffc" : "#ffffff",
-                  border: username === "admin" ? "1.5px solid #7c3aed" : "1px solid #e0d7ec",
-                  borderRadius: "6px",
-                  padding: "7px 6px",
-                  cursor: "pointer",
-                  textAlign: "center",
-                  transition: "all 0.15s ease",
-                }}
-                title="Autofill Administrator (Full Access)"
-              >
-                <div style={{ fontSize: "11px", fontWeight: 800, color: "#4c1d95" }}>👑 Admin</div>
-                <div style={{ fontSize: "9.5px", color: "#6d5d85", marginTop: "2px" }}>Full Access</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setUsername("owner");
-                  setPassword("owner123");
-                  setError(null);
-                }}
-                style={{
-                  background: username === "owner" ? "#fef3c7" : "#ffffff",
-                  border: username === "owner" ? "1.5px solid #f59e0b" : "1px solid #e0d7ec",
-                  borderRadius: "6px",
-                  padding: "7px 6px",
-                  cursor: "pointer",
-                  textAlign: "center",
-                  transition: "all 0.15s ease",
-                }}
-                title="Autofill Owner (Read-Only)"
-              >
-                <div style={{ fontSize: "11px", fontWeight: 800, color: "#92400e" }}>👁️ Owner</div>
-                <div style={{ fontSize: "9.5px", color: "#6d5d85", marginTop: "2px" }}>Read-Only</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setUsername("manager");
-                  setPassword("manager123");
-                  setError(null);
-                }}
-                style={{
-                  background: username === "manager" ? "#dbeafe" : "#ffffff",
-                  border: username === "manager" ? "1.5px solid #3b82f6" : "1px solid #e0d7ec",
-                  borderRadius: "6px",
-                  padding: "7px 6px",
-                  cursor: "pointer",
-                  textAlign: "center",
-                  transition: "all 0.15s ease",
-                }}
-                title="Autofill Manager (Staff / Kitchen)"
-              >
-                <div style={{ fontSize: "11px", fontWeight: 800, color: "#1e40af" }}>💼 Manager</div>
-                <div style={{ fontSize: "9.5px", color: "#6d5d85", marginTop: "2px" }}>Staff/Kitchen</div>
-              </button>
-            </div>
-          </div>
 
           {/* Security Footer Notice */}
           <div

@@ -83,25 +83,7 @@ export function SidebarUserCard() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "5px" }}>
-          <button
-            type="button"
-            onClick={logout}
-            title="Switch User / Sign In as another role"
-            style={{
-              background: "rgba(255, 255, 255, 0.12)",
-              border: "1px solid rgba(255, 255, 255, 0.2)",
-              color: "#ffffff",
-              borderRadius: "6px",
-              padding: "5px 7px",
-              fontSize: "11px",
-              fontWeight: 600,
-              cursor: "pointer",
-              transition: "all 0.15s ease",
-            }}
-          >
-            Switch
-          </button>
+        <div>
           <button
             type="button"
             onClick={logout}
@@ -111,8 +93,8 @@ export function SidebarUserCard() {
               border: "1px solid rgba(239, 68, 68, 0.35)",
               color: "#fca5a5",
               borderRadius: "6px",
-              padding: "5px 7px",
-              fontSize: "11px",
+              padding: "5px 10px",
+              fontSize: "11.5px",
               fontWeight: 600,
               cursor: "pointer",
               transition: "all 0.15s ease",
@@ -182,7 +164,12 @@ export function NavLink({
   icon: string;
   label: string;
 }) {
-  const { isManager } = useAuth();
+  const { isManager, isStaffUser } = useAuth();
+
+  if (isStaffUser && href !== "/my-work") {
+    return null;
+  }
+
   const isLocked = isManager && !href.startsWith("/staff") && !href.startsWith("/kitchen");
 
   if (isLocked) {
@@ -284,28 +271,6 @@ export function TopbarUserBadge() {
           </small>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={logout}
-        title="Switch User / Sign In as another account"
-        style={{
-          background: "#f5f3ff",
-          border: "1px solid #ddd6fe",
-          color: "#6d28d9",
-          borderRadius: "8px",
-          padding: "6px 11px",
-          fontSize: "12px",
-          cursor: "pointer",
-          fontWeight: 700,
-          transition: "all 0.15s ease",
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "4px",
-        }}
-      >
-        <span>🔄</span>
-        <span>Switch</span>
-      </button>
       <button
         type="button"
         onClick={logout}

@@ -7,7 +7,8 @@ from sqlalchemy import (
     DateTime,
     Text,
     Numeric,
-    ForeignKey
+    ForeignKey,
+    Boolean
 )
 
 from app.database import Base
@@ -315,6 +316,8 @@ class EventStaff(Base):
     id = Column(Integer, primary_key=True, index=True)
     event_id = Column(Integer, ForeignKey("events.id"), nullable=False, index=True)
     staff_id = Column(Integer, ForeignKey("staff.id"), nullable=False, index=True)
+    wage = Column(Numeric(12, 2), nullable=True)
+    note = Column(String, nullable=True)
 
 # ============================================================
 # STAFF ROLES
@@ -367,8 +370,14 @@ class Staff(Base):
     role_id = Column(
         Integer,
         ForeignKey("staff_roles.id"),
-        nullable=False
+        nullable=True
     )
+
+    daily_wage = Column(Numeric(12, 2), nullable=True)
+    salary = Column(Numeric(12, 2), nullable=True)
+    address = Column(String(255), nullable=True)
+    username = Column(String(50), unique=True, nullable=True, index=True)
+    password = Column(String(255), nullable=True)
 
 
 # ============================================================
@@ -621,6 +630,8 @@ class KitchenStaff(Base):
     joined_date = Column(Date, nullable=True)
     address = Column(String(255), nullable=True)
     notes = Column(String(500), nullable=True)
+    username = Column(String(50), unique=True, nullable=True, index=True)
+    password = Column(String(255), nullable=True)
 
 
 class KitchenWage(Base):
@@ -699,6 +710,14 @@ class Quotation(Base):
     guest_count = Column(Integer, nullable=True, default=0)
     event_id = Column(Integer, ForeignKey("events.id", ondelete="SET NULL"), nullable=True)
     phone = Column(String(50), nullable=True, default="+91 8592991909")
+    client_phone = Column(String(50), nullable=True)
+    event_date = Column(String(50), nullable=True)
+    meal_time = Column(String(100), nullable=True)
+    rate_per_plate = Column(Numeric(10, 2), nullable=True)
+    advance_amount = Column(Numeric(12, 2), nullable=True)
+    balance_amount = Column(Numeric(12, 2), nullable=True)
+    show_prices = Column(Boolean, default=False, nullable=True)
+    color_theme = Column(String(50), nullable=True, default="maroon")
     location_tag = Column(String(150), nullable=True, default="BASED IN ATHAHAKKAD - KOTTAMELAD")
     coverage_tag = Column(String(150), nullable=True, default="TRAVEL ALL OVER TN")
     terms = Column(String(500), nullable=True, default="Prices are subject to final guest count.")

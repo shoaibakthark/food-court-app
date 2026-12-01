@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarUserCard, NavLink } from "./AuthBar";
+import { useAuth } from "../lib/auth";
 
 interface MobileNavContextType {
   isOpen: boolean;
@@ -91,6 +92,56 @@ export function MobileMenuButton({ className = "" }: { className?: string }) {
 
 export function AppSidebar({ activeRoute }: { activeRoute: string }) {
   const { isOpen, close } = useMobileNav();
+  const { user, isStaffUser } = useAuth();
+
+  // DEDICATED STAFF & KITCHEN PORTAL SIDEBAR
+  if (isStaffUser) {
+    const isKitchen = user?.role === "kitchen_staff";
+    return (
+      <>
+        {/* Backdrop overlay for mobile drawer */}
+        <div
+          className={`mobile-backdrop ${isOpen ? "active" : ""}`}
+          onClick={close}
+          aria-hidden="true"
+        />
+
+        <aside className={`sidebar ${isOpen ? "mobile-open" : ""}`}>
+          {/* Mobile close button */}
+          <button
+            type="button"
+            className="mobile-sidebar-close"
+            onClick={close}
+            aria-label="Close navigation menu"
+          >
+            ✕
+          </button>
+
+          {/* BRAND */}
+          <Link href="/my-work" className="brand" onClick={close} style={{ textDecoration: "none" }}>
+            <div className="brand-mark">{isKitchen ? "🍳" : "🎪"}</div>
+            <div className="brand-text">
+              <h2>Food Court</h2>
+              <span>{isKitchen ? "KITCHEN PORTAL" : "STAFF PORTAL"}</span>
+            </div>
+          </Link>
+
+          {/* STAFF MENU */}
+          <div className="sidebar-section">
+            <span className="sidebar-title">MY WORKSPACE</span>
+            <nav onClick={close}>
+              <NavLink href="/my-work" icon="📋" label="My Work & Details" active={activeRoute === "/my-work"} />
+            </nav>
+          </div>
+
+          {/* SIDEBAR BOTTOM */}
+          <div className="sidebar-bottom">
+            <SidebarUserCard />
+          </div>
+        </aside>
+      </>
+    );
+  }
 
   return (
     <>

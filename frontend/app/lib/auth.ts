@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-export type UserRole = "admin" | "owner" | "manager";
+export type UserRole = "admin" | "owner" | "manager" | "staff" | "kitchen_staff";
 
 export type AuthUser = {
   id: number;
@@ -11,10 +11,14 @@ export type AuthUser = {
   name: string;
   role: UserRole;
   token: string;
+  staff_id?: number | null;
+  kitchen_staff_id?: number | null;
+  staff_type?: "event" | "kitchen" | null;
   permissions?: {
     all: boolean;
     read_only: boolean;
     manager_only: boolean;
+    staff_portal?: boolean;
     allowed_pages: string[];
   };
 };
@@ -51,6 +55,20 @@ export const ROLE_INFO: Record<
     color: "#1d4ed8",
     bg: "#dbeafe",
     desc: "Dedicated access restricted strictly to Staff directory and wage disbursements.",
+  },
+  staff: {
+    title: "Event Staff Member",
+    badge: "Staff Portal",
+    color: "#059669",
+    bg: "#d1fae5",
+    desc: "Personal staff portal to view event allocations, duties, worked earnings, and payouts.",
+  },
+  kitchen_staff: {
+    title: "Kitchen Staff Member",
+    badge: "Kitchen Portal",
+    color: "#d97706",
+    bg: "#fef3c7",
+    desc: "Personal staff portal to view kitchen duty shifts, wages, and disbursements.",
   },
 };
 
@@ -95,6 +113,9 @@ export function isManagerAllowedPath(pathname: string): boolean {
 
 export function canAccessPage(user: AuthUser | null, pathname: string): boolean {
   if (!user) return pathname === "/login";
+  if (user.role === "staff" || user.role === "kitchen_staff") {
+    return pathname === "/my-work" || pathname === "/login";
+  }
   if (user.role === "admin" || user.role === "owner") return true;
   if (user.role === "manager") {
     return isManagerAllowedPath(pathname);
@@ -111,7 +132,19 @@ export function useAuth() {
   useEffect(() => {
     function syncUser() {
       const current = getAuthUser();
-      setUser(current);
+      setUser((prev) => {
+        if (!prev && !current) return null;
+        if (
+          prev &&
+          current &&
+          prev.id === current.id &&
+          prev.role === current.role &&
+          prev.token === current.token
+        ) {
+          return prev;
+        }
+        return current;
+      });
       setLoading(false);
 
       if (!current) {
@@ -130,6 +163,11 @@ export function useAuth() {
         }
       }
 
+      if (current && (current.role === "staff" || current.role === "kitchen_staff") && pathname !== "/my-work") {
+        router.replace("/my-work");
+        return;
+      }
+
       if (current && current.role === "manager" && !isManagerAllowedPath(pathname)) {
         router.replace("/staff");
       }
@@ -146,10 +184,10 @@ export function useAuth() {
     };
   }, [pathname, router]);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     clearAuthUser();
     router.replace("/login");
-  };
+  }, [router]);
 
   return {
     user,
@@ -158,6 +196,9 @@ export function useAuth() {
     isAdmin: user?.role === "admin",
     isOwner: user?.role === "owner",
     isManager: user?.role === "manager",
+    isStaff: user?.role === "staff",
+    isKitchenStaff: user?.role === "kitchen_staff",
+    isStaffUser: user?.role === "staff" || user?.role === "kitchen_staff",
     logout,
   };
 }

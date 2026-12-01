@@ -160,11 +160,11 @@ function FoodCourtSeal() {
     >
       <svg width="86" height="86" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         {/* Outer decorative ring */}
-        <circle cx="50" cy="50" r="47" fill="none" stroke="#3730a3" strokeWidth="2.4" />
-        <circle cx="50" cy="50" r="43.5" fill="none" stroke="#3730a3" strokeWidth="0.8" strokeDasharray="2,1.5" />
+        <circle cx="50" cy="50" r="47" fill="none" stroke="#6d28d9" strokeWidth="2.4" />
+        <circle cx="50" cy="50" r="43.5" fill="none" stroke="#6d28d9" strokeWidth="0.8" strokeDasharray="2,1.5" />
 
         {/* Inner concentric boundary ring */}
-        <circle cx="50" cy="50" r="31.5" fill="none" stroke="#3730a3" strokeWidth="1.5" />
+        <circle cx="50" cy="50" r="31.5" fill="none" stroke="#6d28d9" strokeWidth="1.5" />
 
         {/* Circular text paths */}
         <defs>
@@ -173,30 +173,30 @@ function FoodCourtSeal() {
         </defs>
 
         {/* Top curved company name */}
-        <text fill="#3730a3" fontSize="6.8" fontWeight="900" letterSpacing="0.8px">
+        <text fill="#6d28d9" fontSize="6.8" fontWeight="900" letterSpacing="0.8px">
           <textPath href="#fcSealTop" startOffset="50%" textAnchor="middle">
             ★ FOOD COURT CATERING ★
           </textPath>
         </text>
 
         {/* Bottom curved location */}
-        <text fill="#3730a3" fontSize="6.2" fontWeight="800" letterSpacing="0.8px">
+        <text fill="#6d28d9" fontSize="6.2" fontWeight="800" letterSpacing="0.8px">
           <textPath href="#fcSealBottom" startOffset="50%" textAnchor="middle">
             PUTHANATHANI • KERALA
           </textPath>
         </text>
 
         {/* Center content */}
-        <text x="50" y="44" textAnchor="middle" fill="#3730a3" fontSize="5.5" fontWeight="900" letterSpacing="1px">
+        <text x="50" y="44" textAnchor="middle" fill="#6d28d9" fontSize="5.5" fontWeight="900" letterSpacing="1px">
           ★ ★ ★
         </text>
-        <text x="50" y="52.5" textAnchor="middle" fill="#3730a3" fontSize="7.8" fontWeight="900" letterSpacing="0.6px">
+        <text x="50" y="52.5" textAnchor="middle" fill="#6d28d9" fontSize="7.8" fontWeight="900" letterSpacing="0.6px">
           OFFICIAL
         </text>
-        <text x="50" y="60.5" textAnchor="middle" fill="#3730a3" fontSize="7.2" fontWeight="900" letterSpacing="0.6px">
+        <text x="50" y="60.5" textAnchor="middle" fill="#6d28d9" fontSize="7.2" fontWeight="900" letterSpacing="0.6px">
           SEAL
         </text>
-        <line x1="36" y1="64" x2="64" y2="64" stroke="#3730a3" strokeWidth="0.8" />
+        <line x1="36" y1="64" x2="64" y2="64" stroke="#6d28d9" strokeWidth="0.8" />
       </svg>
     </div>
   );
@@ -221,10 +221,10 @@ function BillingContent() {
 
   useEffect(() => {
     const tabParam = searchParams.get("tab") || searchParams.get("section");
-    if (tabParam === "invoices" || searchParams.get("eventId") || searchParams.get("print")) {
-      setBillingTab("invoices");
-    } else if (tabParam === "quotations") {
+    if (tabParam === "quotations") {
       setBillingTab("quotations");
+    } else if (tabParam === "invoices" || searchParams.get("eventId") || searchParams.get("print")) {
+      setBillingTab("invoices");
     }
   }, [searchParams]);
 
@@ -654,7 +654,7 @@ function BillingContent() {
                 alignItems: "center",
                 gap: "6px",
                 height: "38px",
-                background: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+                background: "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
                 color: "#ffffff",
                 border: "none",
                 borderRadius: "8px",
@@ -663,7 +663,7 @@ function BillingContent() {
                 fontSize: "12px",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
-                boxShadow: "0 2px 6px rgba(37, 99, 235, 0.25)",
+                boxShadow: "0 2px 6px rgba(124, 58, 237, 0.25)",
               }}
               title="Upload and sync database backup to Google Drive"
             >
@@ -738,13 +738,13 @@ function BillingContent() {
               style={{
                 background:
                   billingTab === "quotations"
-                    ? "linear-gradient(135deg, #6b1d25 0%, #4a121c 100%)"
+                    ? "linear-gradient(135deg, #180828 0%, #2b0c4c 100%)"
                     : "#ffffff",
-                color: billingTab === "quotations" ? "#ffffff" : "#4a121c",
+                color: billingTab === "quotations" ? "#ffffff" : "#1e0836",
                 border:
                   billingTab === "quotations"
-                    ? "1.5px solid #c5a059"
-                    : "1px solid #e2d9cc",
+                    ? "1px solid #7c3aed"
+                    : "1px solid #ebe4f5",
                 borderRadius: "10px",
                 padding: "10px 20px",
                 fontWeight: 800,
@@ -755,7 +755,7 @@ function BillingContent() {
                 gap: "8px",
                 boxShadow:
                   billingTab === "quotations"
-                    ? "0 4px 14px rgba(107, 29, 37, 0.25)"
+                    ? "0 4px 14px rgba(124, 58, 237, 0.25)"
                     : "none",
                 transition: "all 0.15s ease",
               }}
@@ -767,15 +767,15 @@ function BillingContent() {
                   fontSize: "11px",
                   fontWeight: 700,
                   background:
-                    billingTab === "quotations" ? "#c5a059" : "#f5ede0",
+                    billingTab === "quotations" ? "rgba(124, 58, 237, 0.4)" : "#ede9fe",
                   color:
-                    billingTab === "quotations" ? "#2b0b14" : "#8a6b2d",
+                    billingTab === "quotations" ? "#e9d5ff" : "#6d28d9",
                   padding: "2px 8px",
                   borderRadius: "10px",
                   marginLeft: "4px",
                 }}
               >
-                Royal Catering Style
+                Standard Theme
               </span>
             </button>
 
@@ -829,7 +829,12 @@ function BillingContent() {
             </button>
           </div>
 
-          {billingTab === "quotations" && <FoodQuotationSection />}
+          {billingTab === "quotations" && (
+            <FoodQuotationSection
+              initialEventId={searchParams.get("eventId") ? Number(searchParams.get("eventId")) : undefined}
+              autoCreate={searchParams.get("create") === "1"}
+            />
+          )}
 
           {billingTab === "invoices" && (
             <>
@@ -1482,8 +1487,8 @@ function BillingContent() {
                   border: "1px solid #e5daf0",
                   boxShadow: "0 4px 24px rgba(124, 58, 237, 0.08)",
                   padding: "clamp(16px, 3.5vw, 28px)",
-                  color: "#180828",
-                  fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                  color: "#1e0836",
+                  fontFamily: "var(--font-sans, inherit)",
                 }}
               >
                 {/* 1. INVOICE TOP BAR */}
@@ -1855,19 +1860,19 @@ function BillingContent() {
                             <span>📋</span> EVENT BILLING & INVOICE SUMMARY
                           </div>
                           <div style={{ display: "grid", gridTemplateColumns: "82px 1fr", gap: "2px 6px", fontSize: "11px" }}>
-                            <span style={{ color: "#6b7280" }}>Customer:</span>
-                            <strong style={{ color: "#111827" }}>{activeEvent.customer_name || "—"}</strong>
+                            <span style={{ color: "#6b5b7e" }}>Customer:</span>
+                            <strong style={{ color: "#1e0836" }}>{activeEvent.customer_name || "—"}</strong>
 
-                            <span style={{ color: "#6b7280" }}>Occasion:</span>
-                            <span style={{ color: "#111827", fontWeight: 600 }}>{activeEvent.event_type || "Banquet / Catering"}</span>
+                            <span style={{ color: "#6b5b7e" }}>Occasion:</span>
+                            <span style={{ color: "#1e0836", fontWeight: 600 }}>{activeEvent.event_type || "Banquet / Catering"}</span>
 
-                            <span style={{ color: "#6b7280" }}>Venue / City:</span>
-                            <span style={{ color: "#111827" }}>{activeEvent.place || "Specified Venue"}</span>
+                            <span style={{ color: "#6b5b7e" }}>Venue / City:</span>
+                            <span style={{ color: "#1e0836" }}>{activeEvent.place || "Specified Venue"}</span>
 
-                            <span style={{ color: "#6b7280" }}>Billed Pax:</span>
+                            <span style={{ color: "#6b5b7e" }}>Billed Pax:</span>
                             <strong style={{ color: "#6d28d9" }}>{activeEvent.guest_count} Guaranteed Guests</strong>
 
-                            <span style={{ color: "#6b7280" }}>Settlement:</span>
+                            <span style={{ color: "#6b5b7e" }}>Settlement:</span>
                             <strong style={{ color: bal <= 0 ? "#15803d" : "#b45309" }}>
                               {bal <= 0 ? "✓ Full Settlement Received" : "Standard Commercial Settlement"}
                             </strong>

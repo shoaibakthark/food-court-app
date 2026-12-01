@@ -19,6 +19,8 @@ type StaffMember = {
   id: number;
   name: string;
   mobile?: string | null;
+  username?: string | null;
+  has_password?: boolean;
   role_id?: number | null;
   role?: string | null;
   role_name?: string | null;
@@ -35,6 +37,8 @@ type StaffMember = {
 type StaffForm = {
   name: string;
   mobile: string;
+  username: string;
+  password: string;
   role_id: string;
   daily_wage: string;
   salary: string;
@@ -44,6 +48,8 @@ type StaffForm = {
 const EMPTY_FORM: StaffForm = {
   name: "",
   mobile: "",
+  username: "",
+  password: "",
   role_id: "",
   daily_wage: "",
   salary: "",
@@ -78,14 +84,36 @@ export default function StaffPage() {
   const [roleName, setRoleName] = useState("");
   const [roleWage, setRoleWage] = useState("700");
 
+  // Events & Work Log Modal
+  const [eventsList, setEventsList] = useState<
+    Array<{ id: number; date: string; customer_name: string; event_type: string; place: string }>
+  >([]);
+  const [workLogModalOpen, setWorkLogModalOpen] = useState(false);
+  const [workLogStaffId, setWorkLogStaffId] = useState<number | "">("");
+  const [workLogWage, setWorkLogWage] = useState("");
+  const [workLogNote, setWorkLogNote] = useState("");
+  const [workLogMode, setWorkLogMode] = useState<"existing" | "new">("existing");
+  const [workLogEventId, setWorkLogEventId] = useState<number | "">("");
+  const [workLogDate, setWorkLogDate] = useState(new Date().toISOString().slice(0, 10));
+  const [workLogVenue, setWorkLogVenue] = useState("");
+  const [workLogEventType, setWorkLogEventType] = useState("Catering Event");
+  const [workLogCustomerName, setWorkLogCustomerName] = useState("");
+  const [workLogCustomerMobile, setWorkLogCustomerMobile] = useState("");
+  const [workLogRecordPay, setWorkLogRecordPay] = useState(false);
+  const [workLogPayAmount, setWorkLogPayAmount] = useState("");
+  const [workLogPayDate, setWorkLogPayDate] = useState(new Date().toISOString().slice(0, 10));
+  const [workLogPayNote, setWorkLogPayNote] = useState("");
+  const [submittingWorkLog, setSubmittingWorkLog] = useState(false);
+
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      const [rolesRes, staffRes] = await Promise.all([
+      const [rolesRes, staffRes, eventsRes] = await Promise.all([
         fetch(`${API_URL}/staff-roles`, { cache: "no-store" }),
         fetch(`${API_URL}/staff`, { cache: "no-store" }),
+        fetch(`${API_URL}/events`, { cache: "no-store" }),
       ]);
 
       if (rolesRes.ok) {
@@ -103,6 +131,21 @@ export default function StaffPage() {
       if (staffRes.ok) {
         const sData = await staffRes.json();
         setStaffList(Array.isArray(sData) ? sData : []);
+      }
+
+      if (eventsRes.ok) {
+        const evData = await eventsRes.json();
+        setEventsList(
+          Array.isArray(evData)
+            ? evData.map((e: any) => ({
+                id: e.id,
+                date: e.date,
+                customer_name: e.customer_name || `Customer #${e.customer_id}`,
+                event_type: e.event_type || "Event",
+                place: e.place || "",
+              }))
+            : []
+        );
       }
     } catch (err: any) {
       console.error("Failed to load staff data:", err);
@@ -173,6 +216,8 @@ export default function StaffPage() {
     setForm({
       name: staff.name,
       mobile: staff.mobile || "",
+      username: staff.username || staff.mobile || "",
+      password: "",
       role_id: staff.role_id ? String(staff.role_id) : "",
       daily_wage: String(getStaffWage(staff)),
       salary: staff.salary ? String(staff.salary) : "",
@@ -193,14 +238,24 @@ export default function StaffPage() {
 
     try {
       setSaving(true);
+      const cleanUsername = form.username.replace(/\D/g, "");
+      if (form.username.trim() && !cleanUsername) {
+        alert("Staff username must be a number (digits 0-9 only).");
+        setSaving(false);
+        return;
+      }
       const payload: any = {
         name: form.name.trim(),
         mobile: form.mobile.trim() || undefined,
+        username: cleanUsername || undefined,
         role_id: form.role_id ? Number(form.role_id) : undefined,
         daily_wage: form.daily_wage.trim() ? Number(form.daily_wage) : undefined,
         salary: form.salary.trim() ? Number(form.salary) : undefined,
         address: form.address.trim() || undefined,
       };
+      if (form.password.trim()) {
+        payload.password = form.password.trim();
+      }
 
       const url = editingStaffId ? `${API_URL}/staff/${editingStaffId}` : `${API_URL}/staff`;
       const method = editingStaffId ? "PUT" : "POST";
@@ -288,6 +343,114 @@ export default function StaffPage() {
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: any) {
       alert(err.message || "Unable to delete staff member.");
+    }
+  };
+
+  const openWorkLogModal = (targetStaffId?: number) => {
+    const sid = targetStaffId || (staffList[0]?.id || "");
+    setWorkLogStaffId(sid);
+    setWorkLogEventId(eventsList[0]?.id || "");
+    setWorkLogMode("existing");
+    setWorkLogDate(new Date().toISOString().slice(0, 10));
+    setWorkLogVenue("");
+    setWorkLogEventType("Catering Event");
+    setWorkLogCustomerName("");
+    setWorkLogCustomerMobile("");
+    setWorkLogRecordPay(false);
+
+    let defWage = "700";
+    if (sid) {
+      const targetStaff = staffList.find((s) => s.id === sid);
+      const dw = targetStaff?.daily_wage || targetStaff?.wage;
+      if (dw) defWage = String(dw);
+    }
+    setWorkLogWage(defWage);
+    setWorkLogPayAmount(defWage);
+
+    setWorkLogPayDate(new Date().toISOString().slice(0, 10));
+    setWorkLogPayNote("");
+    setWorkLogNote("");
+    setWorkLogModalOpen(true);
+  };
+
+  const handleAddWorkLog = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!workLogStaffId) {
+      alert("Please select a staff member.");
+      return;
+    }
+
+    try {
+      setSubmittingWorkLog(true);
+      const payload: any = {};
+
+      const wAmt = parseFloat(workLogWage);
+      if (isNaN(wAmt) || wAmt < 0) {
+        alert("Please enter a valid event wage amount (0 or more).");
+        return;
+      }
+      payload.wage = wAmt;
+
+      if (workLogMode === "existing") {
+        if (!workLogEventId) {
+          alert("Please select an event to log work.");
+          return;
+        }
+        payload.event_id = Number(workLogEventId);
+      } else {
+        if (!workLogVenue.trim()) {
+          alert("Please enter a venue / location for the new event.");
+          return;
+        }
+        payload.venue = workLogVenue.trim();
+        payload.event_date = workLogDate;
+        payload.event_type = workLogEventType;
+        if (workLogCustomerName.trim()) {
+          payload.customer_name = workLogCustomerName.trim();
+        }
+        if (workLogCustomerMobile.trim()) {
+          payload.customer_mobile = workLogCustomerMobile.trim();
+        }
+      }
+
+      if (workLogNote.trim()) {
+        payload.note = workLogNote.trim();
+      }
+
+      if (workLogRecordPay) {
+        const pAmt = parseFloat(workLogPayAmount);
+        if (!pAmt || pAmt <= 0) {
+          alert("Please enter a valid wage payment amount.");
+          return;
+        }
+        payload.record_payment = true;
+        payload.payment_amount = pAmt;
+        payload.payment_date = workLogPayDate;
+        if (workLogPayNote.trim()) {
+          payload.payment_note = workLogPayNote.trim();
+        }
+      }
+
+      const res = await fetchWithAuth(`${API_URL}/staff/${workLogStaffId}/work-log`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.detail || "Failed to add work log.");
+      }
+
+      const sMember = staffList.find((s) => s.id === Number(workLogStaffId));
+      setSuccess(`Work log added for ${sMember?.name || "staff"} successfully.`);
+      setWorkLogModalOpen(false);
+      await loadData();
+      setTimeout(() => setSuccess(null), 4000);
+    } catch (err: any) {
+      alert(err.message || "Failed to add work log.");
+    } finally {
+      setSubmittingWorkLog(false);
     }
   };
 
@@ -402,6 +565,31 @@ export default function StaffPage() {
                   }}
                 >
                   + Create Role
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openWorkLogModal()}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    height: "38px",
+                    background: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+                    color: "#ffffff",
+                    border: "none",
+                    borderRadius: "8px",
+                    padding: "0 16px",
+                    fontWeight: 700,
+                    fontSize: "12px",
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                    boxShadow: "0 2px 6px rgba(5, 150, 105, 0.25)",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  <span>+</span> Add Work Log
                 </button>
 
                 <button
@@ -762,7 +950,10 @@ export default function StaffPage() {
                           </Link>
                         </td>
                         <td style={{ padding: "14px 18px", color: "#3c2e4e" }}>
-                          {staff.mobile || <span style={{ color: "#a59cb3" }}>—</span>}
+                          <div>{staff.mobile || <span style={{ color: "#a59cb3" }}>—</span>}</div>
+                          <div style={{ fontSize: "11px", color: "#7c3aed", display: "inline-flex", alignItems: "center", gap: "3px", marginTop: "2px", fontWeight: 600 }}>
+                            <span>🔑</span> {staff.username || staff.mobile || "no login"}
+                          </div>
                         </td>
                         <td style={{ padding: "14px 18px" }}>
                           <span
@@ -839,6 +1030,27 @@ export default function StaffPage() {
                             </Link>
                             {!isOwner && (
                               <>
+                                <button
+                                  type="button"
+                                  onClick={() => openWorkLogModal(staff.id)}
+                                  title={`Log work for ${staff.name}`}
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    height: "30px",
+                                    padding: "0 10px",
+                                    borderRadius: "6px",
+                                    background: "#ecfdf5",
+                                    color: "#047857",
+                                    border: "1px solid #a7f3d0",
+                                    fontSize: "12px",
+                                    fontWeight: 700,
+                                    cursor: "pointer",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  + Log Work
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => openEditStaff(staff)}
@@ -1073,7 +1285,7 @@ export default function StaffPage() {
                 </div>
               </div>
 
-              <div style={{ marginBottom: "24px" }}>
+              <div style={{ marginBottom: "20px" }}>
                 <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
                   Residential Address (Optional)
                 </label>
@@ -1091,6 +1303,70 @@ export default function StaffPage() {
                     fontFamily: "inherit",
                   }}
                 />
+              </div>
+
+              {/* Login Credentials Section */}
+              <div
+                style={{
+                  background: "#faf8fe",
+                  border: "1px dashed #c4b5fd",
+                  borderRadius: "10px",
+                  padding: "14px",
+                  marginBottom: "24px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "10px" }}>
+                  <span style={{ fontSize: "15px" }}>🔑</span>
+                  <strong style={{ fontSize: "12.5px", color: "#5b21b6" }}>
+                    Staff Portal Login Credentials
+                  </strong>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#4c1d95", marginBottom: "4px" }}>
+                      Login Username (Numbers Only)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      placeholder="e.g. mobile number (digits only)"
+                      value={form.username}
+                      onChange={(e) => setForm({ ...form, username: e.target.value.replace(/\D/g, "") })}
+                      style={{
+                        width: "100%",
+                        padding: "8px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid #d8d3e2",
+                        fontSize: "13px",
+                        background: "#ffffff",
+                        boxSizing: "border-box",
+                      }}
+                    />
+                    <small style={{ fontSize: "10.5px", color: "#6b7280" }}>Numbers only (defaults to mobile #)</small>
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#4c1d95", marginBottom: "4px" }}>
+                      Password {editingStaffId ? "(leave blank to keep)" : "(default: last 4 digits of mobile)"}
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={editingStaffId ? "Leave blank to keep" : "Last 4 digits of mobile"}
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      style={{
+                        width: "100%",
+                        padding: "8px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid #d8d3e2",
+                        fontSize: "13px",
+                        background: "#ffffff",
+                        boxSizing: "border-box",
+                      }}
+                    />
+                    <small style={{ fontSize: "10.5px", color: "#6b7280" }}>Min. 4 characters</small>
+                  </div>
+                </div>
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
@@ -1271,6 +1547,548 @@ export default function StaffPage() {
                   }}
                 >
                   {saving ? "Creating..." : "Create Role"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* WORK LOG MODAL */}
+      {workLogModalOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(18, 8, 32, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: "16px",
+              width: "100%",
+              maxWidth: "540px",
+              maxHeight: "90vh",
+              overflowY: "auto",
+              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.25)",
+            }}
+          >
+            {/* Modal Header */}
+            <div
+              style={{
+                padding: "20px 24px",
+                background: "linear-gradient(135deg, #064e3b 0%, #047857 100%)",
+                color: "#fff",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 700 }}>Add Staff Work Log</h3>
+                <span style={{ fontSize: "12px", color: "#a7f3d0" }}>
+                  Record event work & duties for your staff crew
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWorkLogModalOpen(false)}
+                style={{
+                  background: "rgba(255, 255, 255, 0.15)",
+                  border: "none",
+                  color: "#fff",
+                  borderRadius: "50%",
+                  width: "28px",
+                  height: "28px",
+                  cursor: "pointer",
+                  fontSize: "14px",
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Mode Switcher Tabs */}
+            <div style={{ display: "flex", borderBottom: "1px solid #e2e8f0", background: "#f8fafc" }}>
+              <button
+                type="button"
+                onClick={() => setWorkLogMode("existing")}
+                style={{
+                  flex: 1,
+                  padding: "12px",
+                  border: "none",
+                  background: workLogMode === "existing" ? "#fff" : "transparent",
+                  borderBottom: workLogMode === "existing" ? "3px solid #059669" : "3px solid transparent",
+                  fontWeight: workLogMode === "existing" ? 700 : 500,
+                  color: workLogMode === "existing" ? "#047857" : "#64748b",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                }}
+              >
+                Pick Existing Event
+              </button>
+              <button
+                type="button"
+                onClick={() => setWorkLogMode("new")}
+                style={{
+                  flex: 1,
+                  padding: "12px",
+                  border: "none",
+                  background: workLogMode === "new" ? "#fff" : "transparent",
+                  borderBottom: workLogMode === "new" ? "3px solid #059669" : "3px solid transparent",
+                  fontWeight: workLogMode === "new" ? 700 : 500,
+                  color: workLogMode === "new" ? "#047857" : "#64748b",
+                  cursor: "pointer",
+                  fontSize: "13px",
+                }}
+              >
+                + New Quick Event
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleAddWorkLog} style={{ padding: "24px" }}>
+              {/* Staff Member Selector */}
+              <div style={{ marginBottom: "18px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                  Staff Member *
+                </label>
+                <select
+                  value={workLogStaffId}
+                  onChange={(e) => {
+                    const sid = e.target.value ? Number(e.target.value) : "";
+                    setWorkLogStaffId(sid);
+                    if (sid) {
+                      const st = staffList.find((s) => s.id === sid);
+                      const def = String(st?.daily_wage || st?.wage || "700");
+                      setWorkLogWage(def);
+                      setWorkLogPayAmount(def);
+                    }
+                  }}
+                  required
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid #d8d3e2",
+                    fontSize: "13px",
+                    background: "#faf9fc",
+                  }}
+                >
+                  <option value="">-- Choose Staff Member --</option>
+                  {staffList.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.name} ({getRoleName(st)} - Standard Wage: ₹{formatMoney(st.daily_wage || st.wage || 0)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {workLogMode === "existing" ? (
+                <>
+                  <div style={{ marginBottom: "18px" }}>
+                    <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                      Select Event *
+                    </label>
+                    {eventsList.length === 0 ? (
+                      <p style={{ color: "#b91c1c", fontSize: "13px" }}>
+                        No events found in the system. Switch to "New Quick Event" to log work.
+                      </p>
+                    ) : (
+                      <select
+                        value={workLogEventId}
+                        onChange={(e) => setWorkLogEventId(e.target.value ? Number(e.target.value) : "")}
+                        required
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: "8px",
+                          border: "1px solid #d8d3e2",
+                          fontSize: "13px",
+                          background: "#faf9fc",
+                        }}
+                      >
+                        <option value="">-- Choose an Event --</option>
+                        {eventsList.map((ev) => (
+                          <option key={ev.id} value={ev.id}>
+                            Event #{ev.id} - {ev.customer_name} ({ev.event_type}, {ev.place || "Venue"}, {ev.date ? ev.date.slice(0, 10) : "-"})
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+
+                  {workLogEventId && (
+                    <div
+                      style={{
+                        background: "#ecfdf5",
+                        border: "1px solid #a7f3d0",
+                        borderRadius: "8px",
+                        padding: "12px 14px",
+                        marginBottom: "18px",
+                      }}
+                    >
+                      {(() => {
+                        const ev = eventsList.find((e) => e.id === Number(workLogEventId));
+                        if (!ev) return null;
+                        return (
+                          <div style={{ fontSize: "12px", color: "#065f46" }}>
+                            <div style={{ fontWeight: 700, fontSize: "13px", marginBottom: "4px" }}>
+                              Event #{ev.id}: {ev.event_type}
+                            </div>
+                            <div>📍 Venue: <strong>{ev.place || "Not specified"}</strong></div>
+                            <div>📅 Date: <strong>{ev.date ? ev.date.slice(0, 10) : "-"}</strong></div>
+                            <div>👤 Customer: <strong>{ev.customer_name}</strong></div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "16px" }}>
+                    <div>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                        Event Date *
+                      </label>
+                      <input
+                        type="date"
+                        value={workLogDate}
+                        onChange={(e) => setWorkLogDate(e.target.value)}
+                        required
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: "8px",
+                          border: "1px solid #d8d3e2",
+                          fontSize: "13px",
+                          background: "#fff",
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                        Event Type
+                      </label>
+                      <select
+                        value={workLogEventType}
+                        onChange={(e) => setWorkLogEventType(e.target.value)}
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: "8px",
+                          border: "1px solid #d8d3e2",
+                          fontSize: "13px",
+                          background: "#fff",
+                        }}
+                      >
+                        <option value="Catering Event">Catering Event</option>
+                        <option value="Wedding / Reception">Wedding / Reception</option>
+                        <option value="Birthday Party">Birthday Party</option>
+                        <option value="Corporate Event">Corporate Event</option>
+                        <option value="Food Court Shift">Food Court Shift</option>
+                        <option value="Other Function">Other Function</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: "16px" }}>
+                    <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                      Venue / Location *
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Royal Palace Hall, City Center"
+                      value={workLogVenue}
+                      onChange={(e) => setWorkLogVenue(e.target.value)}
+                      required
+                      style={{
+                        width: "100%",
+                        padding: "10px 12px",
+                        borderRadius: "8px",
+                        border: "1px solid #d8d3e2",
+                        fontSize: "13px",
+                        background: "#fff",
+                      }}
+                    />
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "16px" }}>
+                    <div>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                        Customer Name (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Rahul Sharma"
+                        value={workLogCustomerName}
+                        onChange={(e) => setWorkLogCustomerName(e.target.value)}
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: "8px",
+                          border: "1px solid #d8d3e2",
+                          fontSize: "13px",
+                          background: "#fff",
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                        Customer Mobile (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 9876543210"
+                        value={workLogCustomerMobile}
+                        onChange={(e) => setWorkLogCustomerMobile(e.target.value)}
+                        style={{
+                          width: "100%",
+                          padding: "10px 12px",
+                          borderRadius: "8px",
+                          border: "1px solid #d8d3e2",
+                          fontSize: "13px",
+                          background: "#fff",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Event Wage (Manual Entry) */}
+              <div
+                style={{
+                  background: "#f0fdf4",
+                  border: "1px solid #86efac",
+                  borderRadius: "10px",
+                  padding: "14px 16px",
+                  marginBottom: "18px",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                  <label style={{ fontSize: "12px", fontWeight: 700, color: "#166534", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                    Event Wage (₹) — Manual Entry *
+                  </label>
+                  {workLogStaffId && (() => {
+                    const targetStaff = staffList.find((s) => s.id === Number(workLogStaffId));
+                    const dw = targetStaff?.daily_wage || targetStaff?.wage || 0;
+                    return (
+                      <span style={{ fontSize: "11px", color: "#15803d", fontWeight: 600 }}>
+                        Standard: ₹{formatMoney(dw)}/event
+                      </span>
+                    );
+                  })()}
+                </div>
+                <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                  <div style={{ position: "relative", flex: "1 1 auto" }}>
+                    <span style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", fontWeight: 700, color: "#15803d", fontSize: "15px" }}>
+                      ₹
+                    </span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="e.g. 750"
+                      value={workLogWage}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setWorkLogWage(val);
+                        if (workLogRecordPay) {
+                          setWorkLogPayAmount(val);
+                        }
+                      }}
+                      required
+                      style={{
+                        width: "100%",
+                        padding: "10px 12px 10px 28px",
+                        borderRadius: "8px",
+                        border: "2px solid #22c55e",
+                        fontSize: "15px",
+                        fontWeight: 800,
+                        color: "#14532d",
+                        background: "#ffffff",
+                        outline: "none",
+                      }}
+                    />
+                  </div>
+                  {workLogStaffId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetStaff = staffList.find((s) => s.id === Number(workLogStaffId));
+                        const def = String(targetStaff?.daily_wage || targetStaff?.wage || "700");
+                        setWorkLogWage(def);
+                        if (workLogRecordPay) setWorkLogPayAmount(def);
+                      }}
+                      style={{
+                        padding: "10px 14px",
+                        borderRadius: "8px",
+                        border: "1px solid #86efac",
+                        background: "#ffffff",
+                        color: "#166534",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      Reset Standard
+                    </button>
+                  )}
+                </div>
+                <div style={{ fontSize: "11px", color: "#166534", marginTop: "6px" }}>
+                  ✓ This manual wage will be credited to the staff member's worked earnings for this event.
+                </div>
+              </div>
+
+              {/* Work Log Note / Duty Remarks */}
+              <div style={{ marginBottom: "18px" }}>
+                <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#3c2e4e", marginBottom: "6px" }}>
+                  Work Log Note / Duty Remarks (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Overtime 2 hrs, Late night event, Kitchen helper duty, Full shift captain"
+                  value={workLogNote}
+                  onChange={(e) => setWorkLogNote(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid #d8d3e2",
+                    fontSize: "13px",
+                    background: "#fff",
+                  }}
+                />
+                <div style={{ fontSize: "11px", color: "#7a6e8a", marginTop: "4px" }}>
+                  Specific duties, overtime, shift timing, or notes for this event assignment.
+                </div>
+              </div>
+
+              {/* Checkbox for Immediate Wage Payment */}
+              <div style={{ marginBottom: "18px", borderTop: "1px solid #e9e5f0", paddingTop: "14px" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontSize: "13px", fontWeight: 600, color: "#24103f" }}>
+                  <input
+                    type="checkbox"
+                    checked={workLogRecordPay}
+                    onChange={(e) => setWorkLogRecordPay(e.target.checked)}
+                    style={{ width: "16px", height: "16px", accentColor: "#059669" }}
+                  />
+                  <span>Also disburse / record wage payment now?</span>
+                </label>
+              </div>
+
+              {/* Payment Fields (conditionally shown) */}
+              {workLogRecordPay && (
+                <div style={{ background: "#faf5ff", border: "1px solid #e9d5ff", borderRadius: "10px", padding: "14px", marginBottom: "18px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "12px" }}>
+                    <div>
+                      <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#6b21a8", marginBottom: "4px" }}>
+                        Payment Amount (₹) *
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="1"
+                        value={workLogPayAmount}
+                        onChange={(e) => setWorkLogPayAmount(e.target.value)}
+                        required={workLogRecordPay}
+                        style={{
+                          width: "100%",
+                          padding: "8px 10px",
+                          borderRadius: "6px",
+                          border: "1px solid #d8b4fe",
+                          fontSize: "13px",
+                          fontWeight: 700,
+                          color: "#15803d",
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#6b21a8", marginBottom: "4px" }}>
+                        Payment Date *
+                      </label>
+                      <input
+                        type="date"
+                        value={workLogPayDate}
+                        onChange={(e) => setWorkLogPayDate(e.target.value)}
+                        required={workLogRecordPay}
+                        style={{
+                          width: "100%",
+                          padding: "8px 10px",
+                          borderRadius: "6px",
+                          border: "1px solid #d8b4fe",
+                          fontSize: "13px",
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "#6b21a8", marginBottom: "4px" }}>
+                      Payment Remarks / Note
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Paid in cash after event"
+                      value={workLogPayNote}
+                      onChange={(e) => setWorkLogPayNote(e.target.value)}
+                      style={{
+                        width: "100%",
+                        padding: "8px 10px",
+                        borderRadius: "6px",
+                        border: "1px solid #d8b4fe",
+                        fontSize: "13px",
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+                <button
+                  type="button"
+                  onClick={() => setWorkLogModalOpen(false)}
+                  disabled={submittingWorkLog}
+                  style={{
+                    padding: "10px 18px",
+                    borderRadius: "8px",
+                    border: "1px solid #dcd7e5",
+                    background: "#fff",
+                    color: "#5d4e70",
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={submittingWorkLog}
+                  style={{
+                    padding: "10px 22px",
+                    borderRadius: "8px",
+                    border: "none",
+                    background: "linear-gradient(135deg, #059669 0%, #047857 100%)",
+                    color: "#ffffff",
+                    fontWeight: 700,
+                    fontSize: "13px",
+                    cursor: submittingWorkLog ? "not-allowed" : "pointer",
+                    boxShadow: "0 4px 14px rgba(5, 150, 105, 0.3)",
+                  }}
+                >
+                  {submittingWorkLog ? "Saving Work Log..." : "Add Work Log"}
                 </button>
               </div>
             </form>

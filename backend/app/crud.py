@@ -222,19 +222,45 @@ def create_staff(
     db: Session,
     staff
 ):
+    import re
+    from sqlalchemy import func
+    from app import security
+
+    username = getattr(staff, "username", None)
+    if username and username.strip():
+        u = re.sub(r"\D", "", username.strip())
+        if not u:
+            raise ValueError("Staff username must contain only numbers (digits 0-9).")
+    else:
+        digits = re.sub(r"\D", "", staff.mobile or "")
+        if digits and len(digits) >= 4:
+            u = digits[-10:] if len(digits) >= 10 else digits
+        else:
+            max_id = db.query(func.max(models.Staff.id)).scalar() or 0
+            u = str(1000 + max_id + 1)
+
+    raw_pw = getattr(staff, "password", None)
+    if raw_pw and raw_pw.strip():
+        hashed_pw = security.get_password_hash(raw_pw.strip())
+    else:
+        # Default password is last 4 digits of numeric username / mobile
+        last4 = u[-4:] if len(u) >= 4 else u.zfill(4)
+        hashed_pw = security.get_password_hash(last4)
 
     db_staff = models.Staff(
         name=staff.name,
         mobile=staff.mobile,
-        role_id=staff.role_id
+        role_id=staff.role_id,
+        daily_wage=getattr(staff, "daily_wage", None),
+        salary=getattr(staff, "salary", None),
+        address=getattr(staff, "address", None),
+        username=u,
+        password=hashed_pw,
     )
 
     db.add(db_staff)
-
     db.commit()
-
     db.refresh(db_staff)
-
     return db_staff
 
 

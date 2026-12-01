@@ -1,12 +1,13 @@
 
 from datetime import date as DateType, datetime
 import os
+import re
 import base64
 import subprocess
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Body, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 from sqlalchemy import text, func, or_
@@ -25,6 +26,16 @@ app = FastAPI(title="Food Court API")
 # Ensure all database tables exist on startup and seed default accounts
 try:
     models.Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE event_staff ADD COLUMN IF NOT EXISTS wage NUMERIC(12, 2);"))
+        conn.execute(text("ALTER TABLE event_staff ADD COLUMN IF NOT EXISTS note TEXT;"))
+        conn.execute(text("ALTER TABLE staff ADD COLUMN IF NOT EXISTS daily_wage NUMERIC(12, 2);"))
+        conn.execute(text("ALTER TABLE staff ADD COLUMN IF NOT EXISTS salary NUMERIC(12, 2);"))
+        conn.execute(text("ALTER TABLE staff ADD COLUMN IF NOT EXISTS address VARCHAR(255);"))
+        conn.execute(text("ALTER TABLE staff ADD COLUMN IF NOT EXISTS username VARCHAR(50);"))
+        conn.execute(text("ALTER TABLE staff ADD COLUMN IF NOT EXISTS password VARCHAR(255);"))
+        conn.execute(text("ALTER TABLE kitchen_staff ADD COLUMN IF NOT EXISTS username VARCHAR(50);"))
+        conn.execute(text("ALTER TABLE kitchen_staff ADD COLUMN IF NOT EXISTS password VARCHAR(255);"))
     with SessionLocal() as db_init:
         if db_init.query(models.User).count() == 0:
             db_init.add_all([
@@ -85,6 +96,15 @@ async def role_access_middleware(request, call_next):
                 content={"detail": "Access restricted: Manager role has access only to Staff, Kitchen, and Staff Payments."}
             )
 
+    if user_role in ["staff", "kitchen_staff"]:
+        allowed_prefixes = ["/staff/my-work", "/auth", "/docs", "/openapi.json"]
+        if not any(path.startswith(p) for p in allowed_prefixes):
+            from starlette.responses import JSONResponse
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Access restricted: Staff role has access only to personal portal."}
+            )
+
     response = await call_next(request)
     return response
 
@@ -112,47 +132,145 @@ class LoginPayload(BaseModel):
 
 @app.post("/auth/login")
 def login(payload: LoginPayload, db: Session = Depends(get_db)):
+    import re
     username = payload.username.strip()
     password = payload.password.strip()
 
+    # 1. Check Administrative Users (Admin, Owner, Manager)
     user = db.query(models.User).filter(func.lower(models.User.username) == username.lower()).first()
-    if not user or not security.verify_password(password, user.password):
-        raise HTTPException(status_code=401, detail="Invalid username or password")
+    if user and security.verify_password(password, user.password):
+        if security.is_legacy_plaintext(user.password):
+            try:
+                user.password = security.get_password_hash(password)
+                db.commit()
+                db.refresh(user)
+            except Exception:
+                db.rollback()
 
-    # Seamlessly upgrade legacy plaintext password to secure bcrypt hash
-    if security.is_legacy_plaintext(user.password):
-        try:
-            user.password = security.get_password_hash(password)
-            db.commit()
-            db.refresh(user)
-        except Exception:
-            db.rollback()
+        signed_token = security.create_access_token({
+            "sub": user.id,
+            "role": user.role,
+            "username": user.username,
+            "name": user.name,
+        })
+        allowed_pages = ["*"]
+        if user.role == "manager":
+            allowed_pages = ["/staff", "/staff-payments", "/kitchen"]
 
-    # Generate cryptographic signed session token
-    signed_token = security.create_access_token({
-        "sub": user.id,
-        "role": user.role,
-        "username": user.username,
-        "name": user.name,
-    })
-
-    allowed_pages = ["*"]
-    if user.role == "manager":
-        allowed_pages = ["/staff", "/staff-payments", "/kitchen"]
-
-    return {
-        "id": user.id,
-        "username": user.username,
-        "name": user.name,
-        "role": user.role,
-        "token": signed_token,
-        "permissions": {
-            "all": user.role == "admin",
-            "read_only": user.role == "owner",
-            "manager_only": user.role == "manager",
-            "allowed_pages": allowed_pages,
+        return {
+            "id": user.id,
+            "username": user.username,
+            "name": user.name,
+            "role": user.role,
+            "token": signed_token,
+            "permissions": {
+                "all": user.role == "admin",
+                "read_only": user.role == "owner",
+                "manager_only": user.role == "manager",
+                "allowed_pages": allowed_pages,
+            }
         }
-    }
+
+    # Clean username / mobile search terms
+    clean_u = username.lower()
+    digits_only = re.sub(r"\D", "", username)
+    clean_no_prefix = digits_only[-10:] if len(digits_only) >= 10 else digits_only
+
+    # 2. Check Event Staff (by username or phone number)
+    staff_candidates = db.query(models.Staff).all()
+    matched_staff = None
+    for s in staff_candidates:
+        s_u = (getattr(s, "username", None) or "").strip().lower()
+        s_m = (s.mobile or "").strip()
+        s_m_digits = re.sub(r"\D", "", s_m)
+        s_m_10 = s_m_digits[-10:] if len(s_m_digits) >= 10 else s_m_digits
+
+        if (s_u and (clean_u == s_u or (digits_only and digits_only == s_u))) or (clean_no_prefix and clean_no_prefix == s_m_10) or (digits_only and digits_only == s_m_digits):
+            matched_staff = s
+            break
+
+    if matched_staff and getattr(matched_staff, "password", None) and security.verify_password(password, matched_staff.password):
+        if security.is_legacy_plaintext(matched_staff.password):
+            try:
+                matched_staff.password = security.get_password_hash(password)
+                db.commit()
+                db.refresh(matched_staff)
+            except Exception:
+                db.rollback()
+
+        signed_token = security.create_access_token({
+            "sub": matched_staff.id,
+            "role": "staff",
+            "staff_id": matched_staff.id,
+            "staff_type": "event",
+            "username": matched_staff.username or matched_staff.mobile,
+            "name": matched_staff.name,
+        })
+        return {
+            "id": matched_staff.id,
+            "username": matched_staff.username or matched_staff.mobile,
+            "name": matched_staff.name,
+            "role": "staff",
+            "staff_id": matched_staff.id,
+            "staff_type": "event",
+            "token": signed_token,
+            "permissions": {
+                "all": False,
+                "read_only": True,
+                "manager_only": False,
+                "staff_portal": True,
+                "allowed_pages": ["/my-work"],
+            }
+        }
+
+    # 3. Check Kitchen Staff (by username or phone number)
+    kstaff_candidates = db.query(models.KitchenStaff).all()
+    matched_kstaff = None
+    for k in kstaff_candidates:
+        k_u = (getattr(k, "username", None) or "").strip().lower()
+        k_m = (k.mobile or "").strip()
+        k_m_digits = re.sub(r"\D", "", k_m)
+        k_m_10 = k_m_digits[-10:] if len(k_m_digits) >= 10 else k_m_digits
+
+        if (k_u and (clean_u == k_u or (digits_only and digits_only == k_u))) or (clean_no_prefix and clean_no_prefix == k_m_10) or (digits_only and digits_only == k_m_digits):
+            matched_kstaff = k
+            break
+
+    if matched_kstaff and getattr(matched_kstaff, "password", None) and security.verify_password(password, matched_kstaff.password):
+        if security.is_legacy_plaintext(matched_kstaff.password):
+            try:
+                matched_kstaff.password = security.get_password_hash(password)
+                db.commit()
+                db.refresh(matched_kstaff)
+            except Exception:
+                db.rollback()
+
+        signed_token = security.create_access_token({
+            "sub": matched_kstaff.id,
+            "role": "kitchen_staff",
+            "kitchen_staff_id": matched_kstaff.id,
+            "staff_type": "kitchen",
+            "username": matched_kstaff.username or matched_kstaff.mobile,
+            "name": matched_kstaff.name,
+        })
+        return {
+            "id": matched_kstaff.id,
+            "username": matched_kstaff.username or matched_kstaff.mobile,
+            "name": matched_kstaff.name,
+            "role": "kitchen_staff",
+            "kitchen_staff_id": matched_kstaff.id,
+            "staff_type": "kitchen",
+            "token": signed_token,
+            "permissions": {
+                "all": False,
+                "read_only": True,
+                "manager_only": False,
+                "staff_portal": True,
+                "allowed_pages": ["/my-work"],
+            }
+        }
+
+    raise HTTPException(status_code=401, detail="Invalid username or password")
 
 
 @app.get("/auth/users")
@@ -1084,6 +1202,8 @@ class StaffUpdatePayload(BaseModel):
     salary: Optional[Decimal] = None
     daily_wage: Optional[Decimal] = None
     address: Optional[str] = None
+    username: Optional[str] = None
+    password: Optional[str] = None
 
 
 @app.post("/staff", response_model=schemas.StaffResponse)
@@ -1093,6 +1213,12 @@ def create_staff(
 ):
     try:
         return crud.create_staff(db, staff)
+    except ValueError as ve:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail=str(ve),
+        )
     except Exception as e:
         db.rollback()
         raise HTTPException(
@@ -1143,6 +1269,8 @@ def get_staff(db: Session = Depends(get_db)):
                 "wage": daily_wage,
                 "daily_wage": daily_wage,
                 "address": getattr(staff, "address", None),
+                "username": getattr(staff, "username", None) or staff.mobile,
+                "has_password": bool(getattr(staff, "password", None)),
                 "events_count": events_count,
                 "total_earnings": total_earnings,
                 "total_paid": total_paid,
@@ -1158,6 +1286,212 @@ def get_staff(db: Session = Depends(get_db)):
         )
 
 
+class ChangePasswordPayload(BaseModel):
+    new_password: str
+    old_password: Optional[str] = None
+
+
+@app.get("/staff/my-work")
+def get_my_work(
+    request: Request,
+    staff_id: Optional[int] = None,
+    staff_type: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+    auth_header = request.headers.get("Authorization")
+    token = auth_header[7:].strip() if auth_header and auth_header.startswith("Bearer ") else None
+    decoded = security.decode_access_token(token) if token else None
+
+    user_role = decoded.get("role") if decoded else request.headers.get("X-User-Role")
+
+    if not decoded and not user_role:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    target_type = "event"
+    target_id = None
+
+    if user_role == "staff":
+        target_type = "event"
+        target_id = decoded.get("staff_id") if decoded else None
+        if not target_id and decoded:
+            target_id = decoded.get("sub")
+    elif user_role == "kitchen_staff":
+        target_type = "kitchen"
+        target_id = decoded.get("kitchen_staff_id") if decoded else None
+        if not target_id and decoded:
+            target_id = decoded.get("sub")
+    else:
+        # Admin, owner, manager can inspect any staff's portal view
+        if staff_id:
+            target_id = staff_id
+            target_type = staff_type or "event"
+        else:
+            first_s = db.query(models.Staff).first()
+            target_id = first_s.id if first_s else 1
+            target_type = "event"
+
+    if target_type == "event":
+        staff = db.query(models.Staff).filter(models.Staff.id == target_id).first()
+        if not staff:
+            raise HTTPException(status_code=404, detail="Staff profile not found")
+        staff_details = get_single_staff_details(staff.id, db)
+        return {
+            "staff_type": "event",
+            "profile": {
+                "id": staff.id,
+                "name": staff.name,
+                "mobile": staff.mobile,
+                "username": getattr(staff, "username", None) or staff.mobile,
+                "role_name": staff_details.get("role_name", "General Staff"),
+                "standard_wage": staff_details.get("wage", 0.0),
+                "daily_wage": staff_details.get("daily_wage", 0.0),
+                "address": getattr(staff, "address", None),
+            },
+            "metrics": {
+                "total_earnings": staff_details.get("total_earnings", 0.0),
+                "total_paid": staff_details.get("total_paid", 0.0),
+                "pending_balance": staff_details.get("pending_balance", 0.0),
+                "events_count": staff_details.get("events_count", 0),
+            },
+            "events": staff_details.get("worked_events", []),
+            "payments": staff_details.get("payments", []),
+        }
+
+    else:
+        kstaff = db.query(models.KitchenStaff).filter(models.KitchenStaff.id == target_id).first()
+        if not kstaff:
+            raise HTTPException(status_code=404, detail="Kitchen staff profile not found")
+
+        duties_raw = (
+            db.query(models.KitchenDuty)
+            .filter(models.KitchenDuty.staff_id == target_id)
+            .order_by(models.KitchenDuty.duty_date.desc(), models.KitchenDuty.id.desc())
+            .all()
+        )
+        payments_raw = (
+            db.query(models.KitchenPayment)
+            .filter(models.KitchenPayment.staff_id == target_id)
+            .order_by(models.KitchenPayment.payment_date.desc(), models.KitchenPayment.id.desc())
+            .all()
+        )
+
+        duties_list = [
+            {
+                "id": d.id,
+                "duty_date": str(d.duty_date),
+                "shift": d.shift,
+                "duty_status": d.duty_status,
+                "duty_units": float(d.duty_units or 1.0),
+                "daily_rate": float(d.daily_rate or 0),
+                "duty_wage": float(d.duty_wage or 0),
+                "bonus": float(d.bonus or 0),
+                "deduction": float(d.deduction or 0),
+                "total_wage": float(d.total_wage or 0),
+                "note": d.note,
+            }
+            for d in duties_raw
+        ]
+
+        payments_list = [
+            {
+                "id": p.id,
+                "amount": float(p.amount or 0),
+                "payment": float(p.amount or 0),
+                "payment_date": str(p.payment_date),
+                "payment_mode": p.payment_mode,
+                "reference_no": p.reference_no,
+                "notes": p.note,
+            }
+            for p in payments_raw
+        ]
+
+        wages_sum = db.query(func.coalesce(func.sum(models.KitchenWage.total_wage), 0)).filter(
+            models.KitchenWage.staff_id == target_id
+        ).scalar()
+        duty_wages_sum = sum(d["total_wage"] for d in duties_list)
+        total_earnings = float(wages_sum or 0) + float(duty_wages_sum)
+        total_paid = sum(p["amount"] for p in payments_list)
+        pending_balance = max(0.0, total_earnings - total_paid)
+
+        return {
+            "staff_type": "kitchen",
+            "profile": {
+                "id": kstaff.id,
+                "name": kstaff.name,
+                "mobile": kstaff.mobile,
+                "username": getattr(kstaff, "username", None) or kstaff.mobile,
+                "kitchen_role": kstaff.kitchen_role,
+                "wage_type": kstaff.wage_type,
+                "wage_rate": float(kstaff.wage_rate or 0),
+                "status": kstaff.status,
+                "address": getattr(kstaff, "address", None),
+            },
+            "metrics": {
+                "total_earnings": total_earnings,
+                "total_paid": total_paid,
+                "pending_balance": pending_balance,
+                "duties_count": len(duties_list),
+            },
+            "duties": duties_list,
+            "payments": payments_list,
+        }
+
+
+@app.put("/staff/my-work/password")
+def change_my_password(
+    payload: ChangePasswordPayload,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    auth_header = request.headers.get("Authorization")
+    token = auth_header[7:].strip() if auth_header and auth_header.startswith("Bearer ") else None
+    decoded = security.decode_access_token(token) if token else None
+
+    if not decoded:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    new_pw = payload.new_password.strip()
+    if len(new_pw) < 4:
+        raise HTTPException(status_code=400, detail="Password must be at least 4 characters long")
+
+    role = decoded.get("role")
+    sub = decoded.get("sub")
+    staff_id = decoded.get("staff_id") or sub
+    kitchen_staff_id = decoded.get("kitchen_staff_id") or sub
+
+    if role == "staff":
+        staff = db.query(models.Staff).filter(models.Staff.id == staff_id).first()
+        if not staff:
+            raise HTTPException(status_code=404, detail="Staff record not found")
+        if payload.old_password and not security.verify_password(payload.old_password.strip(), staff.password):
+            raise HTTPException(status_code=400, detail="Current password does not match")
+        staff.password = security.get_password_hash(new_pw)
+        db.commit()
+        return {"message": "Password changed successfully"}
+
+    elif role == "kitchen_staff":
+        kstaff = db.query(models.KitchenStaff).filter(models.KitchenStaff.id == kitchen_staff_id).first()
+        if not kstaff:
+            raise HTTPException(status_code=404, detail="Kitchen staff record not found")
+        if payload.old_password and not security.verify_password(payload.old_password.strip(), kstaff.password):
+            raise HTTPException(status_code=400, detail="Current password does not match")
+        kstaff.password = security.get_password_hash(new_pw)
+        db.commit()
+        return {"message": "Password changed successfully"}
+
+    elif role in ["admin", "owner", "manager"]:
+        user = db.query(models.User).filter(models.User.id == sub).first()
+        if not user:
+            raise HTTPException(status_code=404, detail="User record not found")
+        if payload.old_password and not security.verify_password(payload.old_password.strip(), user.password):
+            raise HTTPException(status_code=400, detail="Current password does not match")
+        user.password = security.get_password_hash(new_pw)
+        db.commit()
+        return {"message": "Password changed successfully"}
+
+    raise HTTPException(status_code=400, detail="Unable to identify user account")
+
+
 @app.get("/staff/{staff_id}")
 def get_single_staff_details(
     staff_id: int,
@@ -1171,10 +1505,21 @@ def get_single_staff_details(
     role_wage = float(role.wage) if role and role.wage is not None else 0.0
     daily_wage = float(getattr(staff, "daily_wage", None) or role_wage)
 
-    # Worked event IDs from event_staff AND staff_payments
-    assigned_event_ids = {
-        row[0] for row in db.query(models.EventStaff.event_id).filter(models.EventStaff.staff_id == staff_id).all()
+    # Worked event IDs and custom wages from event_staff AND staff_payments
+    assigned_event_staff_rows = (
+        db.query(models.EventStaff)
+        .filter(models.EventStaff.staff_id == staff_id)
+        .all()
+    )
+    assigned_event_wages = {
+        es.event_id: (float(es.wage) if getattr(es, "wage", None) is not None else None)
+        for es in assigned_event_staff_rows
     }
+    assigned_event_notes = {
+        es.event_id: (es.note if getattr(es, "note", None) else None)
+        for es in assigned_event_staff_rows
+    }
+    assigned_event_ids = set(assigned_event_wages.keys())
     paid_event_ids = {
         row[0] for row in db.query(models.StaffPayment.event_id).filter(
             models.StaffPayment.staff_id == staff_id,
@@ -1229,21 +1574,33 @@ def get_single_staff_details(
 
     for ev in events:
         cust = customers.get(ev.customer_id)
-        ev_wage = daily_wage if daily_wage > 0 else 0.0
+        custom_wage = assigned_event_wages.get(ev.id)
+        if custom_wage is not None:
+            ev_wage = float(custom_wage)
+        else:
+            ev_wage = daily_wage if daily_wage > 0 else 0.0
         total_earnings += ev_wage
         ev_paid = payments_by_event.get(ev.id, 0.0)
         ev_balance = max(0.0, ev_wage - ev_paid)
 
         worked_events.append({
+            "id": ev.id,
             "event_id": ev.id,
+            "event_name": f"Event #{ev.id}" + (f" - {ev.event_type}" if ev.event_type else ""),
             "date": str(ev.date) if ev.date else None,
+            "event_date": str(ev.date) if ev.date else None,
             "event_type": ev.event_type or "Event",
             "place": ev.place or "-",
+            "venue": ev.place or "-",
             "customer_name": cust.name if cust else "Unknown Customer",
             "customer_mobile": cust.mobile if cust else None,
             "role_name": role.role if role else "General Staff",
+            "assigned_role": role.role if role else "General Staff",
             "wage": ev_wage,
+            "note": assigned_event_notes.get(ev.id) or None,
+            "notes": assigned_event_notes.get(ev.id) or None,
             "paid": ev_paid,
+            "paid_amount": ev_paid,
             "balance": ev_balance,
             "status": "Settled" if (ev_balance == 0 and ev_paid > 0) else ("Partially Paid" if ev_paid > 0 else ("No Wage Set" if ev_wage == 0 else "Unpaid")),
         })
@@ -1261,6 +1618,8 @@ def get_single_staff_details(
         "daily_wage": daily_wage,
         "salary": getattr(staff, "salary", None),
         "address": getattr(staff, "address", None),
+        "username": getattr(staff, "username", None) or staff.mobile,
+        "has_password": bool(getattr(staff, "password", None)),
         "total_earnings": total_earnings,
         "total_paid": total_paid,
         "pending_balance": pending_balance,
@@ -1298,13 +1657,22 @@ def update_staff(
             "salary",
             "daily_wage",
             "address",
+            "username",
         }
 
         for field, value in update_data.items():
             if field in allowed_fields and hasattr(staff, field):
                 if isinstance(value, str):
                     value = value.strip()
+                if field == "username" and value:
+                    digits_u = re.sub(r"\D", "", value)
+                    if not digits_u:
+                        raise HTTPException(status_code=400, detail="Staff username must contain only numbers (digits 0-9).")
+                    value = digits_u
                 setattr(staff, field, value)
+
+        if "password" in update_data and update_data["password"]:
+            staff.password = security.get_password_hash(str(update_data["password"]).strip())
 
         db.commit()
         db.refresh(staff)
@@ -1317,6 +1685,8 @@ def update_staff(
             "salary": getattr(staff, "salary", None),
             "daily_wage": getattr(staff, "daily_wage", None),
             "address": getattr(staff, "address", None),
+            "username": getattr(staff, "username", None) or staff.mobile,
+            "has_password": bool(getattr(staff, "password", None)),
         }
 
     except Exception as e:
@@ -1355,6 +1725,247 @@ def delete_staff(
             status_code=500,
             detail=f"Failed to delete staff: {str(e)}",
         )
+
+
+# ============================================================
+# PERSONAL STAFF & KITCHEN PORTAL ("MY WORK & DETAILS")
+# ============================================================
+
+class StaffCredentialPayload(BaseModel):
+    username: Optional[str] = None
+    password: Optional[str] = None
+
+
+@app.put("/staff/{staff_id}/credentials")
+def update_staff_credentials(staff_id: int, payload: StaffCredentialPayload, db: Session = Depends(get_db)):
+    staff = db.query(models.Staff).filter(models.Staff.id == staff_id).first()
+    if not staff:
+        raise HTTPException(status_code=404, detail="Staff not found")
+    if payload.username is not None and payload.username.strip():
+        u = re.sub(r"\D", "", payload.username.strip())
+        if not u:
+            raise HTTPException(status_code=400, detail="Staff username must contain only numbers (digits 0-9).")
+        existing = db.query(models.Staff).filter(models.Staff.username == u, models.Staff.id != staff_id).first()
+        if existing:
+            raise HTTPException(status_code=400, detail=f"Numeric username '{u}' is already taken.")
+        staff.username = u
+    if payload.password is not None and payload.password.strip():
+        staff.password = security.get_password_hash(payload.password.strip())
+    db.commit()
+    return {"message": "Staff login credentials updated successfully", "username": staff.username}
+
+
+@app.put("/kitchen/staff/{staff_id}/credentials")
+def update_kitchen_staff_credentials(staff_id: int, payload: StaffCredentialPayload, db: Session = Depends(get_db)):
+    kstaff = db.query(models.KitchenStaff).filter(models.KitchenStaff.id == staff_id).first()
+    if not kstaff:
+        raise HTTPException(status_code=404, detail="Kitchen staff not found")
+    if payload.username is not None and payload.username.strip():
+        u = re.sub(r"\D", "", payload.username.strip())
+        if not u:
+            raise HTTPException(status_code=400, detail="Kitchen staff username must contain only numbers (digits 0-9).")
+        existing = db.query(models.KitchenStaff).filter(models.KitchenStaff.username == u, models.KitchenStaff.id != staff_id).first()
+        if existing:
+            raise HTTPException(status_code=400, detail=f"Numeric username '{u}' is already taken.")
+        kstaff.username = u
+    if payload.password is not None and payload.password.strip():
+        kstaff.password = security.get_password_hash(payload.password.strip())
+    db.commit()
+    return {"message": "Kitchen staff login credentials updated successfully", "username": kstaff.username}
+
+
+# ============================================================
+# STAFF WORK LOGS
+# ============================================================
+
+@app.post("/staff/{staff_id}/work-log")
+def add_staff_work_log(
+    staff_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+):
+    try:
+        staff = db.query(models.Staff).filter(models.Staff.id == staff_id).first()
+        if not staff:
+            raise HTTPException(status_code=404, detail="Staff member not found")
+
+        event_id = payload.get("event_id")
+
+        # If event_id not supplied, check if new quick event info is provided
+        if not event_id:
+            venue = (payload.get("venue") or payload.get("place") or "").strip()
+            if not venue:
+                raise HTTPException(status_code=400, detail="Please select an existing event or provide a venue for a new event.")
+
+            event_date_str = payload.get("event_date") or payload.get("date")
+            if event_date_str and isinstance(event_date_str, str) and event_date_str.strip():
+                try:
+                    parsed_date = datetime.strptime(event_date_str.strip()[:10], "%Y-%m-%d").date()
+                except ValueError:
+                    parsed_date = DateType.today()
+            else:
+                parsed_date = DateType.today()
+
+            cust_name = (payload.get("customer_name") or "In-house / Walk-in").strip()
+            cust_mobile = (payload.get("customer_mobile") or "").strip() or None
+
+            customer = models.Customer(
+                name=cust_name,
+                mobile=cust_mobile,
+            )
+            db.add(customer)
+            db.flush()
+
+            event_type = (payload.get("event_type") or "Catering Event").strip()
+            new_event = models.Event(
+                customer_id=customer.id,
+                date=parsed_date,
+                place=venue,
+                event_type=event_type,
+                guest_count=50,
+                food_amt=0,
+                decor_amt=0,
+                total_estimate=0,
+            )
+            db.add(new_event)
+            db.flush()
+            event_id = new_event.id
+        else:
+            event_id = int(event_id)
+            event = db.query(models.Event).filter(models.Event.id == event_id).first()
+            if not event:
+                raise HTTPException(status_code=404, detail="Selected event not found")
+
+        # Wage manual entry / custom wage
+        wage_val = payload.get("wage")
+        custom_wage = None
+        if wage_val is not None and str(wage_val).strip() != "":
+            try:
+                custom_wage = float(wage_val)
+            except (ValueError, TypeError):
+                custom_wage = None
+
+        # Work log note / duty remarks
+        raw_note = payload.get("note") if "note" in payload else payload.get("notes")
+        custom_note = str(raw_note).strip() if (raw_note is not None and str(raw_note).strip() != "") else None
+
+        # Check existing assignment
+        existing = (
+            db.query(models.EventStaff)
+            .filter(models.EventStaff.event_id == event_id, models.EventStaff.staff_id == staff_id)
+            .first()
+        )
+        if not existing:
+            db.add(models.EventStaff(event_id=event_id, staff_id=staff_id, wage=custom_wage, note=custom_note))
+        else:
+            if custom_wage is not None:
+                existing.wage = custom_wage
+            if "note" in payload or "notes" in payload:
+                existing.note = custom_note
+
+        # Optional immediate payment recording
+        if payload.get("record_payment"):
+            amt = float(payload.get("payment_amount") or 0)
+            if amt > 0:
+                p_date_str = payload.get("payment_date")
+                if p_date_str and isinstance(p_date_str, str) and p_date_str.strip():
+                    try:
+                        p_date = datetime.strptime(p_date_str.strip()[:10], "%Y-%m-%d").date()
+                    except ValueError:
+                        p_date = DateType.today()
+                else:
+                    p_date = DateType.today()
+
+                p_note = payload.get("payment_note") or f"Wage disbursement for Event #{event_id}"
+                payment = models.StaffPayment(
+                    staff_id=staff_id,
+                    event_id=event_id,
+                    payment=amt,
+                    payment_date=p_date,
+                    note=p_note,
+                )
+                db.add(payment)
+
+        db.commit()
+        return {"message": "Work log added successfully", "event_id": event_id}
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to add work log: {str(e)}")
+
+
+@app.put("/staff/{staff_id}/work-log/{event_id}")
+def update_staff_work_log(
+    staff_id: int,
+    event_id: int,
+    payload: dict,
+    db: Session = Depends(get_db),
+):
+    try:
+        existing = (
+            db.query(models.EventStaff)
+            .filter(models.EventStaff.event_id == event_id, models.EventStaff.staff_id == staff_id)
+            .first()
+        )
+        if not existing:
+            existing = models.EventStaff(event_id=event_id, staff_id=staff_id)
+            db.add(existing)
+
+        if "wage" in payload:
+            wage_val = payload.get("wage")
+            if wage_val is not None and str(wage_val).strip() != "":
+                try:
+                    existing.wage = float(wage_val)
+                except (ValueError, TypeError):
+                    existing.wage = None
+            else:
+                existing.wage = None
+
+        if "note" in payload or "notes" in payload:
+            raw_note = payload.get("note") if "note" in payload else payload.get("notes")
+            existing.note = str(raw_note).strip() if (raw_note is not None and str(raw_note).strip() != "") else None
+
+        db.commit()
+        return {"message": "Work log updated successfully"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to update work log: {str(e)}")
+
+
+@app.delete("/staff/{staff_id}/work-log/{event_id}")
+def delete_staff_work_log(
+    staff_id: int,
+    event_id: int,
+    db: Session = Depends(get_db),
+):
+    try:
+        assignment = (
+            db.query(models.EventStaff)
+            .filter(models.EventStaff.event_id == event_id, models.EventStaff.staff_id == staff_id)
+            .first()
+        )
+        if assignment:
+            db.delete(assignment)
+
+        # Unlink any payments associated with this event so they become general advances
+        payments = (
+            db.query(models.StaffPayment)
+            .filter(models.StaffPayment.event_id == event_id, models.StaffPayment.staff_id == staff_id)
+            .all()
+        )
+        for p in payments:
+            p.event_id = None
+            if not p.note:
+                p.note = f"Wage advance (unlinked from Event #{event_id} work log)"
+            else:
+                p.note = f"{p.note} (unlinked from Event #{event_id})"
+
+        db.commit()
+        return {"message": "Work log removed successfully"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to remove work log: {str(e)}")
 
 
 # ============================================================
@@ -1517,15 +2128,21 @@ def get_event_staff_assignments(event_id: int, db: Session = Depends(get_db)):
         roles = {r.id: r for r in db.query(models.StaffRole).all()}
 
         result = []
+        record_map = {r.staff_id: r for r in records}
         for s in staff_list:
             ro = roles.get(s.role_id)
+            rec = record_map.get(s.id)
+            custom_wage = float(rec.wage) if rec and getattr(rec, "wage", None) is not None else None
+            note = rec.note if rec and getattr(rec, "note", None) else None
+            wage = custom_wage if custom_wage is not None else (float(ro.wage) if ro and ro.wage else (float(s.daily_wage) if getattr(s, "daily_wage", None) else 0))
             result.append({
                 "id": s.id,
                 "name": s.name,
                 "mobile": s.mobile,
                 "role_id": s.role_id,
                 "role_name": ro.role if ro else "Staff",
-                "wage": float(ro.wage) if ro and ro.wage else (float(s.daily_wage) if getattr(s, "daily_wage", None) else 0),
+                "wage": wage,
+                "note": note,
             })
         return result
     except Exception as e:
@@ -2811,6 +3428,8 @@ def get_kitchen_staff(status: Optional[str] = None, wage_type: Optional[str] = N
             "joined_date": s.joined_date,
             "address": s.address,
             "notes": s.notes,
+            "username": getattr(s, "username", None) or s.mobile,
+            "has_password": bool(getattr(s, "password", None)),
             "duties_count": duties_count,
             "total_wages": total_w,
             "total_paid": total_p,
@@ -2821,6 +3440,27 @@ def get_kitchen_staff(status: Optional[str] = None, wage_type: Optional[str] = N
 
 @app.post("/kitchen/staff", response_model=schemas.KitchenStaffResponse)
 def create_kitchen_staff(payload: schemas.KitchenStaffCreate, db: Session = Depends(get_db)):
+    username = payload.username
+    if username and username.strip():
+        u = re.sub(r"\D", "", username.strip())
+        if not u:
+            raise HTTPException(status_code=400, detail="Kitchen staff username must contain only numbers (digits 0-9).")
+    else:
+        digits = re.sub(r"\D", "", payload.mobile or "")
+        if digits and len(digits) >= 4:
+            u = digits[-10:] if len(digits) >= 10 else digits
+        else:
+            max_id = db.query(func.max(models.KitchenStaff.id)).scalar() or 0
+            u = str(1000 + max_id + 1)
+
+    raw_pw = payload.password
+    if raw_pw and raw_pw.strip():
+        hashed_pw = security.get_password_hash(raw_pw.strip())
+    else:
+        # Default password is last 4 digits of numeric username / mobile
+        last4 = u[-4:] if len(u) >= 4 else u.zfill(4)
+        hashed_pw = security.get_password_hash(last4)
+
     staff = models.KitchenStaff(
         name=payload.name.strip(),
         mobile=payload.mobile.strip() if payload.mobile else None,
@@ -2831,6 +3471,8 @@ def create_kitchen_staff(payload: schemas.KitchenStaffCreate, db: Session = Depe
         joined_date=payload.joined_date or DateType.today(),
         address=payload.address.strip() if payload.address else None,
         notes=payload.notes.strip() if payload.notes else None,
+        username=u,
+        password=hashed_pw,
     )
     db.add(staff)
     db.commit()
@@ -2846,6 +3488,8 @@ def create_kitchen_staff(payload: schemas.KitchenStaffCreate, db: Session = Depe
         "joined_date": staff.joined_date,
         "address": staff.address,
         "notes": staff.notes,
+        "username": staff.username,
+        "has_password": bool(staff.password),
         "duties_count": 0,
         "total_wages": Decimal("0.00"),
         "total_paid": Decimal("0.00"),
@@ -2888,6 +3532,8 @@ def get_kitchen_staff_detail(staff_id: int, db: Session = Depends(get_db)):
         "joined_date": staff.joined_date,
         "address": staff.address,
         "notes": staff.notes,
+        "username": getattr(staff, "username", None) or staff.mobile,
+        "has_password": bool(getattr(staff, "password", None)),
         "duties_count": duties_count,
         "total_wages": total_w,
         "total_paid": total_p,
@@ -2919,6 +3565,13 @@ def update_kitchen_staff(staff_id: int, payload: schemas.KitchenStaffUpdate, db:
         staff.address = payload.address.strip() if payload.address else None
     if payload.notes is not None:
         staff.notes = payload.notes.strip() if payload.notes else None
+    if payload.username is not None and payload.username.strip():
+        u = re.sub(r"\D", "", payload.username.strip())
+        if not u:
+            raise HTTPException(status_code=400, detail="Kitchen staff username must contain only numbers (digits 0-9).")
+        staff.username = u
+    if payload.password is not None and payload.password.strip():
+        staff.password = security.get_password_hash(payload.password.strip())
 
     db.commit()
     db.refresh(staff)
@@ -2952,6 +3605,8 @@ def update_kitchen_staff(staff_id: int, payload: schemas.KitchenStaffUpdate, db:
         "joined_date": staff.joined_date,
         "address": staff.address,
         "notes": staff.notes,
+        "username": getattr(staff, "username", None) or staff.mobile,
+        "has_password": bool(getattr(staff, "password", None)),
         "duties_count": duties_count,
         "total_wages": total_w,
         "total_paid": total_p,
@@ -3762,6 +4417,14 @@ def create_quotation(
             guest_count=payload.guest_count or 0,
             event_id=payload.event_id,
             phone=payload.phone or "+91 8592991909",
+            client_phone=payload.client_phone.strip() if payload.client_phone else None,
+            event_date=payload.event_date.strip() if payload.event_date else None,
+            meal_time=payload.meal_time.strip() if payload.meal_time else None,
+            rate_per_plate=payload.rate_per_plate,
+            advance_amount=payload.advance_amount,
+            balance_amount=payload.balance_amount,
+            show_prices=payload.show_prices if payload.show_prices is not None else False,
+            color_theme=payload.color_theme or "maroon",
             location_tag=payload.location_tag or "BASED IN ATHAHAKKAD - KOTTAMELAD",
             coverage_tag=payload.coverage_tag or "TRAVEL ALL OVER TN",
             terms=payload.terms or "Prices are subject to final guest count.",
@@ -3812,6 +4475,22 @@ def update_quotation(
             q.event_id = payload.event_id
         if payload.phone is not None:
             q.phone = payload.phone
+        if payload.client_phone is not None:
+            q.client_phone = payload.client_phone.strip() if payload.client_phone else None
+        if payload.event_date is not None:
+            q.event_date = payload.event_date.strip() if payload.event_date else None
+        if payload.meal_time is not None:
+            q.meal_time = payload.meal_time.strip() if payload.meal_time else None
+        if payload.rate_per_plate is not None:
+            q.rate_per_plate = payload.rate_per_plate
+        if payload.advance_amount is not None:
+            q.advance_amount = payload.advance_amount
+        if payload.balance_amount is not None:
+            q.balance_amount = payload.balance_amount
+        if payload.show_prices is not None:
+            q.show_prices = payload.show_prices
+        if payload.color_theme is not None:
+            q.color_theme = payload.color_theme
         if payload.location_tag is not None:
             q.location_tag = payload.location_tag
         if payload.coverage_tag is not None:
@@ -3829,6 +4508,93 @@ def update_quotation(
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Failed to update quotation: {str(e)}")
+
+
+@app.post("/quotations/{quotation_id}/save-to-event")
+def save_quotation_to_event(
+    quotation_id: int,
+    payload: dict = Body(...),
+    db: Session = Depends(get_db),
+):
+    q = db.query(models.Quotation).filter(models.Quotation.id == quotation_id).first()
+    if not q:
+        raise HTTPException(status_code=404, detail="Quotation not found")
+
+    event_id = payload.get("event_id")
+    update_event_quote = payload.get("update_event_quote", True)
+
+    try:
+        if event_id:
+            event = db.query(models.Event).filter(models.Event.id == event_id).first()
+            if not event:
+                raise HTTPException(status_code=404, detail="Event not found")
+            q.event_id = event.id
+            if update_event_quote and q.total_amount:
+                event.quote = q.total_amount
+                event.food_amt = q.total_amount
+                event.total_estimate = q.total_amount + (event.decor_amt or 0)
+            db.commit()
+            db.refresh(q)
+            return {
+                "message": f"Quotation saved to Event #{event.id} history",
+                "event_id": event.id,
+                "quotation_id": q.id,
+            }
+        else:
+            cust_name = (q.client_name or "Client").strip()
+            cust_mobile = (q.client_phone or "").strip()
+            cust = None
+            if cust_mobile:
+                cust = db.query(models.Customer).filter(models.Customer.mobile == cust_mobile).first()
+            if not cust and cust_name:
+                cust = db.query(models.Customer).filter(models.Customer.name.ilike(cust_name)).first()
+            if not cust:
+                cust = models.Customer(name=cust_name, mobile=cust_mobile or "-")
+                db.add(cust)
+                db.flush()
+
+            import re
+            from datetime import date, datetime
+            ev_date_obj = date.today()
+            if q.date:
+                if re.match(r"^\d{4}-\d{2}-\d{2}$", q.date.strip()):
+                    try:
+                        ev_date_obj = datetime.strptime(q.date.strip(), "%Y-%m-%d").date()
+                    except Exception:
+                        ev_date_obj = date.today()
+                else:
+                    try:
+                        ev_date_obj = datetime.strptime(q.date.strip(), "%d - %b - %Y").date()
+                    except Exception:
+                        ev_date_obj = date.today()
+
+            new_event = models.Event(
+                customer_id=cust.id,
+                date=ev_date_obj,
+                place=q.venue or "Venue",
+                event_type=q.event_name or "Catering Event",
+                guest_count=q.guest_count or 0,
+                food_amt=q.total_amount or 0,
+                decor_amt=0,
+                total_estimate=q.total_amount or 0,
+                quote=q.total_amount,
+            )
+            db.add(new_event)
+            db.flush()
+
+            q.event_id = new_event.id
+            db.commit()
+            db.refresh(q)
+            return {
+                "message": f"New Event #{new_event.id} created and quotation saved to history",
+                "event_id": new_event.id,
+                "quotation_id": q.id,
+            }
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed saving to event history: {str(e)}")
 
 
 @app.delete("/quotations/{quotation_id}")
